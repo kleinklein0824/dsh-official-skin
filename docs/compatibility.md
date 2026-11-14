@@ -1,4 +1,39 @@
-# DSH 0.2.2-rc.1 兼容性核对
+# DSH 兼容性核对
+
+## 0.2.2-rc.3 兼容性复核
+
+核对日期：2026-11-14（Asia/Taipei）。插件版本仍为 `1.1.8`。
+
+### 结论与版本依据
+
+现有 `1.1.8` 可以继续用于 DSH `0.2.2-rc.3`，没有发现需要修改客户端、宿主入口或 Cordis 配置的迁移要求。上传源码中的运行时代码、清单及 Cordis 配置与作者正在使用的本地部署在规范化换行后内容一致；作者反馈该部署工作正常。本次维护只更新文档和市场说明，不创建新插件版本或覆盖已发布的 npm 包及原发布安装包。
+
+截至核对时，官方最新发布为 [`dsh-v0.2.2-rc.3`](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.2.2-rc.3)，发布于 2026-11-13 15:56:55（Asia/Taipei），标签指向 `38a6a5c965aa99ab525161efb7cc5cf1fe62fced`。另核对当时默认分支 `master` 的 `39163dd30f703a79079e2d2446545cff3c453738`；默认分支上的后续提交与已发布安装包分别记录，不视作新的发布版本。
+
+### 一手源码核对
+
+- [模块系统](https://github.com/deepseek-ai/deepseek-harness/blob/38a6a5c965aa99ab525161efb7cc5cf1fe62fced/packages/client/modules/src/client/system.ts) 继续接受 `__ModuleLoader__.load({ id, factory })`、工厂返回的 `exports.apply` 和共享 React。`rc.1` 到 `rc.3` 的该文件未变；[插件装载](https://github.com/deepseek-ai/deepseek-harness/blob/38a6a5c965aa99ab525161efb7cc5cf1fe62fced/packages/client/modules/src/client/entries.ts) 对可选插件失败增加容错，没有要求改写皮肤的工厂接口。
+- [主题服务](https://github.com/deepseek-ai/deepseek-harness/blob/38a6a5c965aa99ab525161efb7cc5cf1fe62fced/packages/client/ui-theme/src/client/index.ts) 保留 `getTheme`、`setTheme`、`overrideTokens` 和 `theme/change`；[ThemePresenter](https://github.com/deepseek-ai/deepseek-harness/blob/38a6a5c965aa99ab525161efb7cc5cf1fe62fced/packages/client/ui-layout/src/client/theme-presenter.ts) 保留 `body[data-ds-dark-theme]`。新增的启动主题偏好来源属性不替代这些接口。
+- [会话插槽](https://github.com/deepseek-ai/deepseek-harness/blob/38a6a5c965aa99ab525161efb7cc5cf1fe62fced/packages/client/ui-conversation/src/client/contract/slots.ts) 保留 `conversation.session.header.utilities`；布局的 `shell.overlay` 仍可用于无会话时的浮动按钮。
+- [宿主兼容检查](https://github.com/deepseek-ai/deepseek-harness/blob/38a6a5c965aa99ab525161efb7cc5cf1fe62fced/packages/boot/app-boot/src/plugin-compatibility.ts) 继续使用包含预发布版本的 SemVer 判断。现有 `^0.2.1-rc.5 || ^0.2.2-rc.1` 已覆盖 `rc.3`，不需要再追加一个等价的版本分支。
+- 新版侧栏调整了滚动容器与渐隐层；渐隐层仍使用 `--dsw-specific-sidebar-fill`，本皮肤的深浅色覆盖均为 `transparent`。部分视觉修补继续依赖宿主哈希类名，源码接口核对不能替代实际布局检查。
+
+### 本次实际执行的验证
+
+| 验证 | 结果 | 证据范围 |
+| --- | --- | --- |
+| 已安装 DSH `0.2.2-rc.3` 的真实 `evaluatePluginCompatibility` | 通过 | 接受 `0.2.1-rc.5`、`0.2.2-rc.1/2/3` 和 `0.2.2`；拒绝 `0.3.0-rc.1` 边界输入 |
+| 已安装 `rc.3` 的官方客户端模块加载器 | 通过 | 使用占位共享模块执行工厂、React/primitives 模块身份、`/client` 别名与皮肤 Web 元数据合同；不渲染皮肤画面 |
+| 客户端与宿主入口 JavaScript 语法、宿主静态审计 | 通过 | 不执行实际 GPU 绘制；日志器异常不阻断插件加载 |
+| 真实 React 18 + jsdom 的现有交互夹具 | 通过 | 单主题按钮、连续深浅色切换、header/浮动按钮让位、重复加载及 `shell.overlay` 失败兜底 |
+| 透明令牌与标题栏 CSS | 通过 | 深浅色透明令牌、探测元素选择器、颜色及 `!important` 规则；不等同于原生标题栏实测 |
+| npm 元数据及市场固定版本 | 核对为 `1.1.8` | 已发布 npm 的 `gitHead` 为 `fcb3d640561b329cd827c6935edc581db02f0320`，与皮肤市场既有固定版本一致 |
+
+本次没有独立运行完整 DSH Web/Desktop 场景，也没有重新验证真实 WebGL 画面、GPU 性能、移动侧栏、触屏或 Windows 原生标题栏。作者的正常使用反馈、官方源码核对、真实宿主兼容函数和隔离 DOM 测试是不同证据。下面保留历次发布的核对记录，其验证范围不自动扩大到本次。
+
+---
+
+## 0.2.2-rc.1 历史核对
 
 核对日期：2026-11-06。插件版本：`1.1.6`。
 
