@@ -6,6 +6,27 @@
 
 包版本以 `package.json` 为准，发布时同步 README、Git 标签与 npm 包。
 
+## 兼容性复核 - 2026-12-13（插件 1.1.9）
+
+- 核对 DSH `0.3.0-rc.1` 的模块加载器、主题服务、主题属性、会话工具区与浮动插槽：皮肤现有的 `__ModuleLoader__.load({ id, factory })` 工厂、`theme.getTheme/setTheme` 以及两个插槽注册方式都不需要改写。
+- 旧声明 `^0.2.1-rc.5 || ^0.2.2-rc.1` 会把整个 `0.3.x` 排除，宿主因此拒绝加载；本版把 `engines.dsh` 上移到 `^0.3.0-rc.1` 并发布 `1.1.9`。客户端运行时代码与 `1.1.8` 一致，部署标记仍为 `32`。
+- 已在作者本机 DSH Desktop `0.3.0-rc.1` 的 `desktop` profile（`link:` 安装）实测：`include:official-skin` 的 `fiberPhase` 为 `active`，`conversation.session.header.utilities` 与 `shell.overlay` 里的两个主题按钮注册均为 `active`。
+- 本次未重新执行真实 WebGL 画面、GPU 性能、移动端或原生 Windows 标题栏回归，历史版本各自的验证范围不自动扩大。
+
+## [1.1.9] - 2026-12-13
+
+### 兼容
+
+- `engines.dsh` 由 `^0.2.1-rc.5 || ^0.2.2-rc.1` 改为 `^0.3.0-rc.1`，适配 DSH `0.3.0-rc.1`。低于 `0.3.0-rc.1` 的宿主不再落在声明范围内；停留在 `0.2.x` 的用户继续使用 `1.1.8` 即可。
+- README 的兼容范围、安装示例与兼容性章节同步到 `0.3.0-rc.1`，`docs/compatibility.md` 增加本次核对记录。
+- 客户端与宿主入口代码、Cordis 配置、截图清单与 `1.1.8` 一致。
+
+### 验证
+
+- 真实 DSH Desktop `0.3.0-rc.1` 宿主接受新声明并加载插件：插件 fiber 进入 `active`，主题按钮在会话 header 工具区与 `shell.overlay` 两个插槽注册成功。
+- 客户端与宿主入口 JavaScript 语法检查、`npm pack` 内容清单核对通过。
+- 未完成真实 WebGL 画面、GPU 性能、移动侧栏与原生 Windows 标题栏回归。
+
 ## 兼容性复核 - 2026-11-14（插件仍为 1.1.8）
 
 - 核对 DSH `0.2.2-rc.3`（2026-11-13 发布）的模块加载器、主题服务、主题属性、会话按钮与浮动插槽；没有发现要求迁移皮肤运行时代码的破坏性变化。

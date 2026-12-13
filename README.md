@@ -10,7 +10,7 @@
   <img alt="render" src="https://img.shields.io/badge/render-WebGL2-000000.svg">
 </p>
 
-> **兼容范围：** 支持 DSH Web 与 DSH Desktop `^0.2.1-rc.5 || ^0.2.2-rc.1`。DSH Desktop 通过应用内嵌的 Web 界面加载本皮肤。2026-11-14 已核对最新发布的 DSH `0.2.2-rc.3`，现有 `1.1.8` 可继续使用，无需为这次宿主更新更换皮肤代码。源码、真实宿主兼容检查与隔离交互验证的范围见 [兼容性记录](docs/compatibility.md)，安装方式见[安装](#安装)。
+> **兼容范围：** 支持 DSH Web 与 DSH Desktop `^0.3.0-rc.1`。DSH Desktop 通过应用内嵌的 Web 界面加载本皮肤。2026-12-13 已核对 DSH `0.3.0-rc.1`，`1.1.9` 在本机 Desktop 的 `link:` 安装下实测加载：插件 fiber 为 `active`，会话 header 与 `shell.overlay` 两个主题按钮插槽均注册成功。仍停留在 `0.2.x` 的用户请继续使用 `1.1.8`。源码、真实宿主兼容检查与隔离交互验证的范围见 [兼容性记录](docs/compatibility.md)，安装方式见[安装](#安装)。
 
 ---
 
@@ -78,19 +78,19 @@ DSH 原生界面是一套规整的灰白 / 深灰配色。这个插件在**不�
 
 | 项目 | 状态 |
 | --- | --- |
-| DSH Web | `^0.2.1-rc.5 || ^0.2.2-rc.1`；已复核 `0.2.2-rc.3`，验证范围见[兼容性](#兼容性) |
+| DSH Web | `^0.3.0-rc.1`；已在 `0.3.0-rc.1` 实机加载，验证范围见[兼容性](#兼容性) |
 | DSH Desktop | 同上，通过桌面应用内嵌的 Web 界面加载 |
-| npm 包名 | `dsh-official-skin`；本版 `1.1.8` |
-| 插件 Node.js 要求 | `>=20`；运行 DSH `0.2.2-rc.1` CLI 时遵守宿主的 `>=24.9.0` 要求 |
+| npm 包名 | `dsh-official-skin`；本版 `1.1.9`（`0.2.x` 宿主请用 `1.1.8`） |
+| 插件 Node.js 要求 | `>=20`；运行 DSH CLI 时遵守宿主自身的 Node 最低版本要求（Desktop 使用内置运行时） |
 
-兼容范围同时写在 `package.json` 的 `engines.dsh` 中。低于 `0.2.1-rc.5` 或进入 `0.3.x` 的宿主不在声明范围内。DSH 和 dsh-market 会将预发布版本纳入兼容判断；真实 `0.2.2-rc.3` 宿主已确认现有声明接受 `0.2.2-rc.1`、`rc.2` 和 `rc.3`。本次只补充核对记录，插件版本仍为 `1.1.8`，已有安装无需重新安装。
+兼容范围同时写在 `package.json` 的 `engines.dsh` 中。低于 `0.3.0-rc.1` 的宿主（包括 `0.2.x` 全部分支）不在本版声明范围内，安装后会被宿主判为不兼容；停留在 `0.2.x` 的安装继续使用 `1.1.8`。DSH 会把预发布版本纳入兼容判断，真实 `0.3.0-rc.1` 宿主已验证接受 `^0.3.0-rc.1`。
 
 ### 方式一：DSH Desktop（推荐）
 
 打开 DSH Desktop 后进入 **插件 → 添加插件**，输入：
 
 ```text
-dsh-official-skin@1.1.8
+dsh-official-skin@1.1.9
 ```
 
 确认安装后，按应用提示启用插件，并完全退出、重新打开 DSH Desktop。
@@ -106,7 +106,7 @@ github:kleinklein0824/dsh-official-skin
 终端执行：
 
 ```bash
-dsh plugin --profile web add "dsh-official-skin@1.1.8"
+dsh plugin --profile web add "dsh-official-skin@1.1.9"
 ```
 
 安装完成后刷新 DSH Web，或重新执行 `dsh web`。
@@ -129,7 +129,7 @@ dsh plugin --profile web add "dshmarket@latest"
 
 ### 安装说明
 
-- **DSH Desktop：** 使用应用内 **插件 → 添加插件** 安装 `dsh-official-skin@1.1.8`，安装、启用和重启均由桌面应用管理。
+- **DSH Desktop：** 使用应用内 **插件 → 添加插件** 安装 `dsh-official-skin@1.1.9`，安装、启用和重启均由桌面应用管理。
 - **npm：** 已发布到 npm，可通过包名 `dsh-official-skin` 安装；GitHub 安装目标继续保留，作为市场或固定 commit 安装的备用方式。
 - **平台：** 包内声明为 `dsh.client.platform = "web"`，DSH Desktop 使用同一套内嵌 Web 客户端加载皮肤，因此 Web 与 Desktop 共用客户端实现。
 
@@ -219,9 +219,9 @@ dsh-official-skin/
 
 ## 兼容性
 
-- 声明范围：DSH Web / Desktop `^0.2.1-rc.5 || ^0.2.2-rc.1`。`0.2.1-rc.5` 已有实机验证，Desktop 使用同一套内嵌 Web 客户端。
-- `0.2.2-rc.3`（2026-11-13 发布）：2026-11-14 已核对官方发布源码中的模块加载器、主题服务、主题属性、会话工具区和浮动插槽；真实安装的宿主兼容检查及隔离 React/DOM 的按钮切换、重复加载、插槽兜底和标题栏样式规则检查通过。作者反馈现有本地部署正常；本次未独立执行完整 Desktop、真实 WebGL 或原生 Windows 标题栏回归。
-- `0.2.2-rc.1`：已核对宿主兼容检查、模块加载器、主题服务、主题属性和按钮插槽；并在 Chromium 夹具中检查加载、深浅色切换和重复加载。这不等同于完整 DSH Web / Desktop 场景回归，升级后仍应检查会话切换、输入框与其他插件面板。
+- 声明范围：DSH Web / Desktop `^0.3.0-rc.1`。`0.3.0-rc.1` 已有本机 Desktop 实机验证（`link:` 安装），Desktop 使用同一套内嵌 Web 客户端。
+- `0.3.0-rc.1`（2026-12-13 核对）：旧声明 `^0.2.1-rc.5 || ^0.2.2-rc.1` 会把 `0.3.x` 排除，宿主拒绝加载；`1.1.9` 将 `engines.dsh` 上移到 `^0.3.0-rc.1`，插件正常进入 `active`，两个主题按钮插槽注册成功。官方源码中的模块加载器、主题服务与插槽契约与皮肤现有调用方式一致。本次未重新执行真实 WebGL 画面、GPU 性能、移动侧栏或原生 Windows 标题栏回归。
+- `0.2.2-rc.3` / `0.2.2-rc.1`：属于历史核对记录（对应 `1.1.8` / `1.1.6`），宿主源码、兼容函数与隔离 DOM 证据见 [兼容性记录](docs/compatibility.md)，其验证范围不自动扩大到 `1.1.9`。
 - 当前版本及具体证据见 [兼容性核对记录](docs/compatibility.md)。
 - 需要 **WebGL2**（极光与鲸鱼）；不可用时自动降级为纯 CSS 背景，界面仍可用。
 - 主题判断与主要定位优先使用 `[data-ds-dark-theme]`、`[data-slot]` 等属性；部分视觉修补仍使用宿主的哈希类名，因此宿主升级后仍需检查实际显示效果。

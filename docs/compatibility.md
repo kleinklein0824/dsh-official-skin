@@ -1,5 +1,29 @@
 # DSH 兼容性核对
 
+本文件按核对时间从新到旧排列。每条记录写明核对对象、一手源码位置、真实宿主证据与未覆盖范围；历史记录不因新版本发布而扩大其验证范围。
+
+## 0.3.0-rc.1 兼容性复核
+
+核对日期：2026-12-13（Asia/Taipei）。插件版本：1.1.9。宿主：DSH 0.3.0-rc.1（Desktop，本机安装）。
+
+### 结论
+
+旧声明 `^0.2.1-rc.5 || ^0.2.2-rc.1` 把整个 `0.3.x` 排除在外，真实宿主在启动兼容检查阶段就拒绝加载，插件不会建立 fiber。1.1.9 把 `engines.dsh` 上移到 `^0.3.0-rc.1`，在本机 Desktop 的 `link:` 安装下实测加载成功。客户端运行时代码、Cordis 配置与部署标记（`32`）与 1.1.8 相同，本次没有功能性改动。
+
+### 一手源码与运行态证据
+
+| 项目 | 结论 |
+| --- | --- |
+| 宿主兼容检查 | `@deepseek-ai/dsh-app-boot` 的 `plugin-compatibility.ts`：存在 `engines.dsh` 时只用它判断，`peerDependencies` 不参与；比较使用 `semver.satisfies(runtimeVersion, range, { includePrerelease: true })` |
+| 客户端模块加载器 | `__ModuleLoader__.load({ id, factory })` 与 `require("react")` 仍可用，皮肤工厂签名未变 |
+| 主题服务 | `theme.getTheme()` / `theme.setTheme(id)` / `overrideTokens(source, tokens)` 仍是同一契约 |
+| 插槽注册 | `conversation.session.header.utilities` 中 `dsh-official-skin:theme-toggle`（order 15）为 `active`；`shell.overlay` 中 `dsh-official-skin:theme-toggle-overlay`（order 60）为 `active` |
+| 声明边界 | 真实宿主接受 `^0.3.0-rc.1`；`0.2.x` 宿主不再接受 1.1.9，应继续使用 1.1.8 |
+
+### 未覆盖
+
+真实 WebGL 画面回归、GPU 性能、移动侧栏、原生 Windows 标题栏，以及长时间连续切换主题的稳定性。历史版本的验证范围不因本次发布而扩大。
+
 ## 0.2.2-rc.3 兼容性复核
 
 核对日期：2026-11-14（Asia/Taipei）。插件版本仍为 `1.1.8`。
@@ -98,3 +122,12 @@ DSH `0.2.2-rc.1` CLI 自身要求 Node.js `>=24.9.0`。本插件的 Node.js `>=2
 - `screenshots.json` 和两张 PNG 继续保留，PNG 内容与旧版一致。
 
 隔离 DOM 不完整模拟浏览器对内联样式和 `!important` 的级联。本次浏览器未能打开本地检查页，因此未验证真实浏览器的计算样式，也未验证 preload 的颜色下发或 Windows 原生 `titleBarOverlay` 渲染。未安装到真实 DSH profile；没有完整 DSH Web/Desktop 实机或 GPU 性能回归结论。
+
+## 1.1.9 发布核对
+
+核对日期：2026-12-13。`1.1.9` 的客户端代码、Cordis 配置、截图与 `1.1.8` 一致，只改了 `engines.dsh` 与文档；这是首个声明 `^0.3.0-rc.1` 的版本。
+
+- 真实宿主证据见本文件开头的 `0.3.0-rc.1 兼容性复核`（本机 Desktop，`link:` 安装，插件 fiber 与两个插槽均为 `active`）。
+- `npm pack` 产物为 12 个文件，与 `1.1.8` 的内容清单一致；`lib/client.js`、`lib/index.js` 通过 `node --check`。
+- Release 附件为 `dsh-official-skin-1.1.9.tgz` 与 `dsh-official-skin-1.1.9.zip`，哈希以仓库内 `release/SHA256SUMS.txt` 为准（该文件在包外，不随附件分发）。
+- 未完成：npm 上的 `1.1.9` 发布（本机 npm 凭据已失效），真实 WebGL 画面、GPU 性能、移动侧栏与原生 Windows 标题栏回归。
