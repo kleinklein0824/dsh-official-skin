@@ -12,3 +12,5 @@ Thumbs.db
 .idea/
 .backup/
 release/*.tgz
+.draft-backup-*/
+.vibelearn/
