@@ -90,25 +90,29 @@ DSH 原生界面是一套规整的灰白 / 深灰配色。这个插件在**不�
 打开 DSH Desktop 后进入 **插件 → 添加插件**，输入：
 
 ```text
-github:kleinklein0824/dsh-official-skin#v1.1.9
+dsh-official-skin@1.1.9
 ```
 
 确认安装后，按应用提示启用插件，并完全退出、重新打开 DSH Desktop。
 
-`1.1.9` 已随 [GitHub Release](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.1.9) 发布，也可以直接指向 Release 里的预构建包：
+如果桌面版的 npm 安装不可用，也可以改用仓库 tag，或直接指向 [Release](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.1.9) 里的预构建包：
+
+```text
+github:kleinklein0824/dsh-official-skin#v1.1.9
+```
 
 ```text
 https://github.com/kleinklein0824/dsh-official-skin/releases/download/v1.1.9/dsh-official-skin-1.1.9.tgz
 ```
 
-等 `1.1.9` 上架 npm 之后，也可以简写成 `dsh-official-skin@1.1.9`；npm 上的可用版本以 [npm 页面](https://www.npmjs.com/package/dsh-official-skin) 为准。
+`1.1.9` 已于 2026-12-13 发布到 npm，`dist-tags.latest` 指向它；可用版本以 [npm 页面](https://www.npmjs.com/package/dsh-official-skin) 为准。
 
 ### 方式二：DSH Web 直接安装
 
 终端执行：
 
 ```bash
-dsh plugin --profile web add "github:kleinklein0824/dsh-official-skin#v1.1.9"
+dsh plugin --profile web add "dsh-official-skin@1.1.9"
 ```
 
 安装完成后刷新 DSH Web，或重新执行 `dsh web`。
@@ -131,8 +135,8 @@ dsh plugin --profile web add "dshmarket@latest"
 
 ### 安装说明
 
-- **DSH Desktop：** 使用应用内 **插件 → 添加插件** 安装 `github:kleinklein0824/dsh-official-skin#v1.1.9`，安装、启用和重启均由桌面应用管理。
-- **npm：** `1.1.9` 目前以 GitHub Release 分发（tag 与预构建 tgz），npm 上架后同一版本可直接用包名安装；`1.1.8` 仍是不支持 `0.3.x` 的旧版，请不要在 `0.3.0-rc.1` 宿主上安装它。
+- **DSH Desktop：** 使用应用内 **插件 → 添加插件** 安装 `dsh-official-skin@1.1.9`，安装、启用和重启均由桌面应用管理。
+- **npm：** `1.1.9` 已发布到 npm（`dist-tags.latest`），`engines.dsh` 为 `^0.3.0-rc.1`；`1.1.8` 仍是不支持 `0.3.x` 的旧版，请不要在 `0.3.0-rc.1` 宿主上安装它。GitHub tag 与 Release 预构建包继续保留，作为市场或离线安装的备用方式。
 - **平台：** 包内声明为 `dsh.client.platform = "web"`，DSH Desktop 使用同一套内嵌 Web 客户端加载皮肤，因此 Web 与 Desktop 共用客户端实现。
 
 ### 本地开发
