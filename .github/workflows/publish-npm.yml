@@ -1,0 +1,63 @@
+name: Publish to npm
+
+# 发布流程的自动化收尾：当 GitHub Release 发布时，把该 tag 的包发到 npm。
+# 一次性准备：在仓库 Settings → Secrets and variables → Actions 里添加 NPM_TOKEN
+# （npm 账号 kleinwu 的 Granular Access Token，读写、仅限 dsh-official-skin）。
+# 没有配置 secret 时，这个工作流会跳过发布并正常退出，不会把 Release 弄红。
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 要发布到 npm 的 tag（例如 v1.1.9）
+        required: true
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Check tag matches package.json version
+        run: |
+          set -euo pipefail
+          tag="${{ github.event.release.tag_name || inputs.tag }}"
+          version="$(node -p "require('./package.json').version")"
+          expected="v${version}"
+          if [ "$tag" != "$expected" ]; then
+            echo "tag $tag 与 package.json 的 $version 不一致（应为 $expected）" >&2
+            exit 1
+          fi
+          echo "tag 与 package.json 一致：$tag"
+
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NODE_AUTH_TOKEN}" ]; then
+            echo "未配置 NPM_TOKEN secret，跳过 npm 发布。"
+            echo "在仓库 Settings → Secrets and variables → Actions 添加 NPM_TOKEN 后重新运行本工作流即可。"
+            exit 0
+          fi
+          version="$(node -p "require('./package.json').version")"
+          if npm view "dsh-official-skin@${version}" version >/dev/null 2>&1; then
+            echo "npm 上已存在 ${version}，跳过发布。"
+            exit 0
+          fi
+          npm publish --access public --provenance
