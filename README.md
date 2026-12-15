@@ -11,6 +11,8 @@
 </p>
 
 > **兼容范围：** 支持 DSH Web 与 DSH Desktop `^0.3.0-rc.1`。DSH Desktop 通过应用内嵌的 Web 界面加载本皮肤。2026-12-13 已核对 DSH `0.3.0-rc.1`，`1.1.9` 在本机 Desktop 的 `link:` 安装下实测加载：插件 fiber 为 `active`，会话 header 与 `shell.overlay` 两个主题按钮插槽均注册成功。仍停留在 `0.2.x` 的用户请继续使用 `1.1.8`。源码、真实宿主兼容检查与隔离交互验证的范围见 [兼容性记录](docs/compatibility.md)，安装方式见[安装](#安装)。
+>
+> **市场收录（2026-12-15）：** [DSH 皮肤市场](https://github.com/kingOfSoySauce/dsh-skin-market) 已收录 `1.1.9`，目录中的兼容声明已更新为 `^0.3.0-rc.1`；[awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 的条目已同步 `1.1.9`。各市场的安装方式见下文「方式三」。
 
 ---
 
@@ -117,7 +119,11 @@ dsh plugin --profile web add "dsh-official-skin@1.1.9"
 
 安装完成后刷新 DSH Web，或重新执行 `dsh web`。
 
-### 方式三：通过 dsh-market 插件市场安装
+### 方式三：通过插件市场安装
+
+以下两个社区插件市场均提供本皮肤的入口：dsh-market 已关联 npm 包 `dsh-official-skin`；DSH 皮肤市场的条目已同步为 `1.1.9`、`compatibility.dsh: ^0.3.0-rc.1`。它们是两个独立插件，安装来源和更新方式以各自条目为准；已安装本皮肤的话，无需再重复安装。
+
+#### dsh-market
 
 安装并启用 [dsh-market](https://github.com/dsh-market/dsh-market)（npm 包名为 `dshmarket`）：
 
@@ -131,7 +137,23 @@ dsh plugin --profile web add "dshmarket@latest"
 - 市场卡片预览图由仓库根目录的 `screenshots.json` 声明，依次展示深色、浅色效果。更新图片后等待目录下一次构建，并在市场刷新；不需要重新申请收录。
 - 市场短介绍来自 awesome-dsh-plugin 中本插件的 YAML 条目，独立于本 README；更正短介绍需要提交只修改该条目的更新 PR。
 
-也可继续使用 [DSH 皮肤市场](https://github.com/kingOfSoySauce/dsh-skin-market)（`dsh-skin-market`）。该市场与 dsh-market 是两个独立插件，安装来源和更新方式以各自条目为准。
+#### DSH 皮肤市场（dsh-skin-market）
+
+安装并启用 [dsh-skin-market](https://github.com/kingOfSoySauce/dsh-skin-market)（npm 包名为 `dsh-skin-market`）：
+
+```bash
+dsh plugin --profile web add "dsh-skin-market@latest"
+```
+
+之后在 DSH 的皮肤市场里搜索 `dsh-official-skin`（条目 id `kleinklein0824.dsh.official.skin`）即可安装。
+
+- 当前条目固定到已发布的 `dsh-official-skin@1.1.9`，`install.npm.version` 与 `install.desktop.packageVersion` 均为 `1.1.9`，`compatibility.dsh` 为 `^0.3.0-rc.1`（`platform: web`，Desktop 使用内嵌 Web 客户端）。
+- 收录 PR [#278](https://github.com/kingOfSoySauce/dsh-skin-market/pull/278) 于 2026-12-13 合入 `1.1.9` 的描述更新；兼容声明更新 PR [#286](https://github.com/kingOfSoySauce/dsh-skin-market/pull/286) 于 2026-12-15 合入，同日重新生成的 `data/catalog.json` 已包含新的 `^0.3.0-rc.1` 声明。
+- 目录由 dsh-skin-market 上游仓库定期重新生成；如果本机市场界面仍显示旧声明，刷新目录或重启市场后再查看。
+
+#### awesome-dsh-plugin
+
+[awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 是一份资源清单，不是安装器。本插件已收录其中（PR [#22722](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/22722) 于 2026-12-13 合并），条目描述已同步为 `1.1.9`；安装请使用上面的 npm、Release 或插件市场方式。
 
 ### 安装说明
 

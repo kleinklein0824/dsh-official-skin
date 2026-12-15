@@ -6,6 +6,11 @@
 
 包版本以 `package.json` 为准，发布时同步 README、Git 标签与 npm 包。
 
+## 文档更新 - 2026-12-15（插件仍为 1.1.9）
+
+- README 补充社区收录状态：DSH 皮肤市场（dsh-skin-market）的条目版本与固定安装目标均为 `1.1.9`，其兼容声明更新 PR #286 已合入，`data/catalog.json` 于 2026-12-15 重新生成并包含 `compatibility.dsh: ^0.3.0-rc.1`；awesome-dsh-plugin 的条目描述也已同步为 `1.1.9`。
+- 本次仅更新文档，插件版本、运行时代码、`engines.dsh` 与已发布的 npm 包保持不变。
+
 ## 兼容性复核 - 2026-12-13（插件 1.1.9）
 
 - 核对 DSH `0.3.0-rc.1` 的模块加载器、主题服务、主题属性、会话工具区与浮动插槽：皮肤现有的 `__ModuleLoader__.load({ id, factory })` 工厂、`theme.getTheme/setTheme` 以及两个插槽注册方式都不需要改写。
