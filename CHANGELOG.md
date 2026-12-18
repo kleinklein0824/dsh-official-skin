@@ -6,6 +6,26 @@
 
 包版本以 `package.json` 为准，发布时同步 README、Git 标签与 npm 包。
 
+## [1.1.10] - 2026-12-18
+
+### 修复
+
+- 修复 DSH `0.3.0-rc.4` 下极光、星座与粒子鲸鱼停止运动、鼠标交互消失的问题。旧门控只要在文档里找到 `[role="dialog"]`、`[role="menu"]`、`[role="listbox"]` 或 `[aria-modal="true"]` 就把 `busyDialog` 置真；新版及配套界面会常驻不可见浮层（例如 `display:flex` 但布局矩形为 `0×0`），导致三条动画循环每帧提前返回。
+- 背景动画门控改为只认「此刻真正可见的浮层」：连接在文档中、非 `hidden`/`inert`/`aria-hidden`、拥有非零尺寸且与视口相交的布局矩形，自身和祖先的计算样式均非隐藏、不可见或近乎全透明。可见弹窗仍会暂停背景动画，关闭后自动恢复。
+- 外壳 `MutationObserver` 改为观察 `document.documentElement`，能感知挂在 `#root` 之外的插件浮层；外壳扫描仍只处理 `#root` 内新增节点。DOM 变化时强制重算门控，`isBusy()` 每 250ms 对账一次，覆盖只改样式、类名或 `aria-hidden` 的开关方式；读取布局失败时选择继续动画，避免背景再次被误冻结。
+- 部署版本标记更新为 `33`；`window.__dshSkinStats.animPaused` 可只读查看当前是否因可见浮层而暂停。
+
+### 验证
+
+- 本机真实的 DSH Desktop `0.3.0-rc.4`（`desktop` profile，`link:` 安装）：刷新后新客户端生效，不可见常驻浮层存在时 `animPaused=false`，极光、星座和鲸鱼绘制循环运行，指针移动会更新鲸鱼的 `uMouse` 并产生画面变化；深色、浅色主题和主题按钮可用。
+- 真实页面自动回归 35 项全部通过；覆盖隐藏浮层不冻结、可见弹层暂停与关闭恢复、主题与布局检查、重载有界等。暗色与浅色实拍均已目视复核，鲸鱼粒子清晰可见。
+- `lib/client.js` 与 `lib/index.js` 通过 `node --check`，打包文件清单核对通过。
+
+### 兼容
+
+- `engines.dsh` 保持 `^0.3.0-rc.1`（已包含 `0.3.0-rc.4`），`lib/index.js` 与 `cordis.patch.yml` 未改；仍停留在 `0.2.x` 的用户继续使用 `1.1.8`。
+- 本次未重新测试其他 GPU/驱动、移动侧栏或原生 Windows 标题栏，也不把真实页面回归等同于长期稳定性或性能结论。
+
 ## 文档更新 - 2026-12-15（插件仍为 1.1.9）
 
 - README 补充社区收录状态：DSH 皮肤市场（dsh-skin-market）的条目版本与固定安装目标均为 `1.1.9`，其兼容声明更新 PR #286 已合入，`data/catalog.json` 于 2026-12-15 重新生成并包含 `compatibility.dsh: ^0.3.0-rc.1`；awesome-dsh-plugin 的条目描述也已同步为 `1.1.9`。

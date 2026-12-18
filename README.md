@@ -10,9 +10,9 @@
   <img alt="render" src="https://img.shields.io/badge/render-WebGL2-000000.svg">
 </p>
 
-> **兼容范围：** 支持 DSH Web 与 DSH Desktop `^0.3.0-rc.1`。DSH Desktop 通过应用内嵌的 Web 界面加载本皮肤。2026-12-13 已核对 DSH `0.3.0-rc.1`，`1.1.9` 在本机 Desktop 的 `link:` 安装下实测加载：插件 fiber 为 `active`，会话 header 与 `shell.overlay` 两个主题按钮插槽均注册成功。仍停留在 `0.2.x` 的用户请继续使用 `1.1.8`。源码、真实宿主兼容检查与隔离交互验证的范围见 [兼容性记录](docs/compatibility.md)，安装方式见[安装](#安装)。
+> **兼容范围：** 支持 DSH Web 与 DSH Desktop `^0.3.0-rc.1`。DSH Desktop 通过应用内嵌的 Web 界面加载本皮肤。2026-12-18 已在本机 DSH Desktop `0.3.0-rc.4` 的 `link:` 安装下实测 `1.1.10`：不可见常驻浮层不再误冻结极光、星座与粒子鲸鱼，真实页面回归 35 项全部通过；此前 `1.1.9` 也已在 `0.3.0-rc.1` 实机加载并注册两个主题按钮。仍停留在 `0.2.x` 的用户请继续使用 `1.1.8`。证据与边界见 [兼容性记录](docs/compatibility.md)，安装方式见[安装](#安装)。
 >
-> **市场收录（2026-12-15）：** [DSH 皮肤市场](https://github.com/kingOfSoySauce/dsh-skin-market) 已收录 `1.1.9`，目录中的兼容声明已更新为 `^0.3.0-rc.1`；[awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 的条目已同步 `1.1.9`。各市场的安装方式见下文「方式三」。
+> **市场收录与更新（2026-12-18）：** [DSH 皮肤市场](https://github.com/kingOfSoySauce/dsh-skin-market) 与 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 已收录本插件；截至 `1.1.10` 发布时，两者条目仍指向 `1.1.9`，本版已另行提交条目更新申请。申请合并并由市场刷新目录前，市场卡片与固定版本仍是 `1.1.9`；直接安装最新修复请使用下面的 npm 或 Release 方式。各市场说明见下文「方式三」。
 
 ---
 
@@ -80,48 +80,48 @@ DSH 原生界面是一套规整的灰白 / 深灰配色。这个插件在**不�
 
 | 项目 | 状态 |
 | --- | --- |
-| DSH Web | `^0.3.0-rc.1`；已在 `0.3.0-rc.1` 实机加载，验证范围见[兼容性](#兼容性) |
+| DSH Web | `^0.3.0-rc.1`；已在 `0.3.0-rc.1`、`0.3.0-rc.4` 实机核对，验证范围见[兼容性](#兼容性) |
 | DSH Desktop | 同上，通过桌面应用内嵌的 Web 界面加载 |
-| npm 包名 | `dsh-official-skin`；本版 `1.1.9`（`0.2.x` 宿主请用 `1.1.8`） |
+| npm 包名 | `dsh-official-skin`；本版 `1.1.10`（`0.2.x` 宿主请用 `1.1.8`） |
 | 插件 Node.js 要求 | `>=20`；运行 DSH CLI 时遵守宿主自身的 Node 最低版本要求（Desktop 使用内置运行时） |
 
-兼容范围同时写在 `package.json` 的 `engines.dsh` 中。低于 `0.3.0-rc.1` 的宿主（包括 `0.2.x` 全部分支）不在本版声明范围内，安装后会被宿主判为不兼容；停留在 `0.2.x` 的安装继续使用 `1.1.8`。DSH 会把预发布版本纳入兼容判断，真实 `0.3.0-rc.1` 宿主已验证接受 `^0.3.0-rc.1`。
+兼容范围同时写在 `package.json` 的 `engines.dsh` 中。低于 `0.3.0-rc.1` 的宿主（包括 `0.2.x` 全部分支）不在本版声明范围内，安装后会被宿主判为不兼容；停留在 `0.2.x` 的安装继续使用 `1.1.8`。DSH 会把预发布版本纳入兼容判断，真实 `0.3.0-rc.1` 与 `0.3.0-rc.4` 宿主均接受 `^0.3.0-rc.1`。
 
 ### 方式一：DSH Desktop（推荐）
 
 打开 DSH Desktop 后进入 **插件 → 添加插件**，输入：
 
 ```text
-dsh-official-skin@1.1.9
+dsh-official-skin@1.1.10
 ```
 
 确认安装后，按应用提示启用插件，并完全退出、重新打开 DSH Desktop。
 
-如果桌面版的 npm 安装不可用，也可以改用仓库 tag，或直接指向 [Release](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.1.9) 里的预构建包：
+如果桌面版的 npm 安装不可用，也可以改用仓库 tag，或直接指向 [Release](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.1.10) 里的预构建包：
 
 ```text
-github:kleinklein0824/dsh-official-skin#v1.1.9
+github:kleinklein0824/dsh-official-skin#v1.1.10
 ```
 
 ```text
-https://github.com/kleinklein0824/dsh-official-skin/releases/download/v1.1.9/dsh-official-skin-1.1.9.tgz
+https://github.com/kleinklein0824/dsh-official-skin/releases/download/v1.1.10/dsh-official-skin-1.1.10.tgz
 ```
 
-`1.1.9` 已于 2026-12-13 发布到 npm，`dist-tags.latest` 指向它；可用版本以 [npm 页面](https://www.npmjs.com/package/dsh-official-skin) 为准。
+`1.1.10` 已于 2026-12-18 发布到 npm，`dist-tags.latest` 指向它；可用版本以 [npm 页面](https://www.npmjs.com/package/dsh-official-skin) 为准。
 
 ### 方式二：DSH Web 直接安装
 
 终端执行：
 
 ```bash
-dsh plugin --profile web add "dsh-official-skin@1.1.9"
+dsh plugin --profile web add "dsh-official-skin@1.1.10"
 ```
 
 安装完成后刷新 DSH Web，或重新执行 `dsh web`。
 
 ### 方式三：通过插件市场安装
 
-以下两个社区插件市场均提供本皮肤的入口：dsh-market 已关联 npm 包 `dsh-official-skin`；DSH 皮肤市场的条目已同步为 `1.1.9`、`compatibility.dsh: ^0.3.0-rc.1`。它们是两个独立插件，安装来源和更新方式以各自条目为准；已安装本皮肤的话，无需再重复安装。
+以下两个社区插件市场均提供本皮肤的入口：dsh-market 已关联 npm 包 `dsh-official-skin`；DSH 皮肤市场与 awesome-dsh-plugin 当前的条目固定为 `1.1.9`，`1.1.10` 的更新申请已分别提交。它们是独立插件，安装来源和更新方式以各自条目及合并状态为准；已安装本皮肤的话，无需再重复安装。
 
 #### dsh-market
 
@@ -147,18 +147,18 @@ dsh plugin --profile web add "dsh-skin-market@latest"
 
 之后在 DSH 的皮肤市场里搜索 `dsh-official-skin`（条目 id `kleinklein0824.dsh.official.skin`）即可安装。
 
-- 当前条目固定到已发布的 `dsh-official-skin@1.1.9`，`install.npm.version` 与 `install.desktop.packageVersion` 均为 `1.1.9`，`compatibility.dsh` 为 `^0.3.0-rc.1`（`platform: web`，Desktop 使用内嵌 Web 客户端）。
+- 截至本版发布，条目固定到已发布的 `dsh-official-skin@1.1.9`，`install.npm.version` 与 `install.desktop.packageVersion` 均为 `1.1.9`，`compatibility.dsh` 为 `^0.3.0-rc.1`（`platform: web`，Desktop 使用内嵌 Web 客户端）。`1.1.10` 的条目刷新申请已提交；固定版本更新由市场维护者流程处理，合并前不会在卡片上生效。
 - 收录 PR [#278](https://github.com/kingOfSoySauce/dsh-skin-market/pull/278) 于 2026-12-13 合入 `1.1.9` 的描述更新；兼容声明更新 PR [#286](https://github.com/kingOfSoySauce/dsh-skin-market/pull/286) 于 2026-12-15 合入，同日重新生成的 `data/catalog.json` 已包含新的 `^0.3.0-rc.1` 声明。
 - 目录由 dsh-skin-market 上游仓库定期重新生成；如果本机市场界面仍显示旧声明，刷新目录或重启市场后再查看。
 
 #### awesome-dsh-plugin
 
-[awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 是一份资源清单，不是安装器。本插件已收录其中（PR [#22722](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/22722) 于 2026-12-13 合并），条目描述已同步为 `1.1.9`；安装请使用上面的 npm、Release 或插件市场方式。
+[awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 是一份资源清单，不是安装器。本插件已收录其中（PR [#22722](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/22722) 于 2026-12-13 合并）；当前条目仍写 `1.1.9`，本版已另行提交 `1.1.10` 的条目更新申请，合并前请使用上面的 npm 或 Release 安装。
 
 ### 安装说明
 
-- **DSH Desktop：** 使用应用内 **插件 → 添加插件** 安装 `dsh-official-skin@1.1.9`，安装、启用和重启均由桌面应用管理。
-- **npm：** `1.1.9` 已发布到 npm（`dist-tags.latest`），`engines.dsh` 为 `^0.3.0-rc.1`；`1.1.8` 仍是不支持 `0.3.x` 的旧版，请不要在 `0.3.0-rc.1` 宿主上安装它。GitHub tag 与 Release 预构建包继续保留，作为市场或离线安装的备用方式。
+- **DSH Desktop：** 使用应用内 **插件 → 添加插件** 安装 `dsh-official-skin@1.1.10`，安装、启用和重启均由桌面应用管理。
+- **npm：** `1.1.10` 已发布到 npm（`dist-tags.latest`），`engines.dsh` 为 `^0.3.0-rc.1`；`1.1.8` 是不支持 `0.3.x` 的旧版，请不要在 `0.3.0-rc.1` / `0.3.0-rc.4` 宿主上安装它。GitHub tag 与 Release 预构建包继续保留，作为市场或离线安装的备用方式。
 - **平台：** 包内声明为 `dsh.client.platform = "web"`，DSH Desktop 使用同一套内嵌 Web 客户端加载皮肤，因此 Web 与 Desktop 共用客户端实现。
 
 ### 本地开发
@@ -247,7 +247,8 @@ dsh-official-skin/
 
 ## 兼容性
 
-- 声明范围：DSH Web / Desktop `^0.3.0-rc.1`。`0.3.0-rc.1` 已有本机 Desktop 实机验证（`link:` 安装），Desktop 使用同一套内嵌 Web 客户端。
+- 声明范围：DSH Web / Desktop `^0.3.0-rc.1`。`0.3.0-rc.4` 已有本机 Desktop 实机验证（`link:` 安装，`1.1.10` 的粒子交互修复、主题切换与回归见[兼容性记录](docs/compatibility.md)），Desktop 使用同一套内嵌 Web 客户端。
+- `0.3.0-rc.4`（2026-12-18 核对）：新版会把不可见的对话框节点常驻在 DOM 中，`1.1.9` 的弹窗门控因此把背景动画一直暂停。`1.1.10` 只把当前可见的浮层算作弹窗，并监听 `#root` 之外的浮层变化；真实弹窗仍暂停动画，关闭后恢复。`engines.dsh` 无需改动。
 - `0.3.0-rc.1`（2026-12-13 核对）：旧声明 `^0.2.1-rc.5 || ^0.2.2-rc.1` 会把 `0.3.x` 排除，宿主拒绝加载；`1.1.9` 将 `engines.dsh` 上移到 `^0.3.0-rc.1`，插件正常进入 `active`，两个主题按钮插槽注册成功。官方源码中的模块加载器、主题服务与插槽契约与皮肤现有调用方式一致。本次未重新执行真实 WebGL 画面、GPU 性能、移动侧栏或原生 Windows 标题栏回归。
 - `0.2.2-rc.3` / `0.2.2-rc.1`：属于历史核对记录（对应 `1.1.8` / `1.1.6`），宿主源码、兼容函数与隔离 DOM 证据见 [兼容性记录](docs/compatibility.md)，其验证范围不自动扩大到 `1.1.9`。
 - 当前版本及具体证据见 [兼容性核对记录](docs/compatibility.md)。
@@ -276,7 +277,7 @@ Chromium 对同时存在的 WebGL 上下文有上限。本插件已在重载时�
 - 新建会话时统一主题按钮的显示来源，避免右上角出现两个按钮；插槽注册失败时保留 DOM 按钮兜底。
 - 会话或模块切换时短暂停止背景绘制，600ms 后自动恢复；入场结束后撤销临时图层提示，减少持续合成开销。
 - 深度界面扫描分帧执行，聊天流式输出时不会因反复全量扫描而明显卡顿。
-- 弹窗打开时暂停背景动画，关闭后自动恢复。
+- 弹窗打开时暂停背景动画，关闭后自动恢复；不可见或零尺寸的常驻浮层不会暂停动画。
 - 输入框玻璃模糊移到独立图层，鼠标停在发送键上时不再持续闪烁。
 - 插件重载时会清理旧实例，避免动画叠层和资源泄漏。
 
