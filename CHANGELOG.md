@@ -8,6 +8,11 @@
 
 ## [1.1.10] - 2026-12-18
 
+### 发布状态
+
+- GitHub 标签与 Release `v1.1.10` 已发布，附件包含修复后的预构建包。
+- npm 上最新版本仍是 `1.1.9`；`1.1.10` 的 npm 发布尚未成功（本机 npm 凭据无效，仓库也未配置 npm Trusted Publisher）。在 npm 发布完成前，`dsh-official-skin@1.1.10` 的 npm 安装命令不可用，请使用本页 Release 的预构建包或 GitHub 标签；本机现有 `link:` 部署已加载修复。
+
 ### 修复
 
 - 修复 DSH `0.3.0-rc.4` 下极光、星座与粒子鲸鱼停止运动、鼠标交互消失的问题。旧门控只要在文档里找到 `[role="dialog"]`、`[role="menu"]`、`[role="listbox"]` 或 `[aria-modal="true"]` 就把 `busyDialog` 置真；新版及配套界面会常驻不可见浮层（例如 `display:flex` 但布局矩形为 `0×0`），导致三条动画循环每帧提前返回。
