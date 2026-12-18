@@ -35,7 +35,19 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - name: Use npm CLI with Trusted Publishing support
-        run: sudo npm install --global npm@11 && npm --version
+        run: |
+          set -euo pipefail
+          # 直接更新 setup-node 提供的 npm；sudo 全局安装会被 PATH 中 10.x 遮蔽。
+          npm install --global npm@11
+          npm_version="$(npm --version)"
+          echo "Using npm ${npm_version} at $(command -v npm)"
+          case "$npm_version" in
+            11.*) ;;
+            *)
+              echo "Trusted Publishing 需要 npm 11；当前为 ${npm_version}" >&2
+              exit 1
+              ;;
+          esac
 
       - name: Check tag matches package.json version
         env:
