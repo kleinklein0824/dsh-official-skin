@@ -12,7 +12,7 @@
 
 > **兼容范围：** 支持 DSH Web 与 DSH Desktop `^0.3.0-rc.1`。DSH Desktop 通过应用内嵌的 Web 界面加载本皮肤。2026-12-18 已在本机 DSH Desktop `0.3.0-rc.4` 的 `link:` 安装下实测 `1.1.10`：不可见常驻浮层不再误冻结极光、星座与粒子鲸鱼，真实页面回归 35 项全部通过；此前 `1.1.9` 也已在 `0.3.0-rc.1` 实机加载并注册两个主题按钮。仍停留在 `0.2.x` 的用户请继续使用 `1.1.8`。证据与边界见 [兼容性记录](docs/compatibility.md)，安装方式见[安装](#安装)。
 >
-> **发布与市场状态（2026-12-18）：** 本仓库与 GitHub Release `v1.1.10` 已包含修复；npm 上最新版本仍为 `1.1.9`，`1.1.10` 的 npm 发布尚未成功（本机 npm 凭据无效，仓库也未配置 npm Trusted Publisher）。[DSH 皮肤市场](https://github.com/kingOfSoySauce/dsh-skin-market) 与 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 当前条目均未包含本次修复；本版准备了条目更新申请，合并前市场固定版本仍为 `1.1.9`。在 npm 上出现 `1.1.10` 前，直接安装修复版请使用下面的 GitHub 标签或 Release 预构建包；各市场说明见下文「方式三」。
+> **发布与市场状态（2026-12-18）：** 修复版已发布到 npm：`dsh-official-skin@1.1.11`（`latest`）、GitHub 标签与 Release `v1.1.11` 均可直接安装。`1.1.10` 是首次发布修复版；`1.1.11` 同步了发布后的 README、CHANGELOG 与兼容性说明，运行时代码与 `1.1.10` 相同。`1.1.9` 及更早版本不包含本次修复。[DSH 皮肤市场](https://github.com/kingOfSoySauce/dsh-skin-market) 与 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 的条目更新申请已提交（PR [#299](https://github.com/kingOfSoySauce/dsh-skin-market/pull/299) / [#24288](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/24288)），尚待维护者审核；合并并刷新目录前，市场固定版本仍指向 `1.1.9`。各市场说明见下文「方式三」。
 
 ---
 
@@ -82,42 +82,48 @@ DSH 原生界面是一套规整的灰白 / 深灰配色。这个插件在**不�
 | --- | --- |
 | DSH Web | `^0.3.0-rc.1`；已在 `0.3.0-rc.1`、`0.3.0-rc.4` 实机核对，验证范围见[兼容性](#兼容性) |
 | DSH Desktop | 同上，通过桌面应用内嵌的 Web 界面加载 |
-| npm 包名 | `dsh-official-skin`；npm 最新 `1.1.9`，修复版 `1.1.10` 待在 npm 发布（当前请用 Release 包；`0.2.x` 宿主请用 `1.1.8`） |
+| npm 包名 | `dsh-official-skin`；npm 最新 `1.1.11`，已修复 `0.3.0-rc.4` 粒子动画交互（`0.2.x` 宿主请用 `1.1.8`） |
 | 插件 Node.js 要求 | `>=20`；运行 DSH CLI 时遵守宿主自身的 Node 最低版本要求（Desktop 使用内置运行时） |
 
 兼容范围同时写在 `package.json` 的 `engines.dsh` 中。低于 `0.3.0-rc.1` 的宿主（包括 `0.2.x` 全部分支）不在本版声明范围内，安装后会被宿主判为不兼容；停留在 `0.2.x` 的安装继续使用 `1.1.8`。DSH 会把预发布版本纳入兼容判断，真实 `0.3.0-rc.1` 与 `0.3.0-rc.4` 宿主均接受 `^0.3.0-rc.1`。
 
 ### 方式一：DSH Desktop（推荐）
 
-打开 DSH Desktop 后进入 **插件 → 添加插件**。在 npm `1.1.10` 发布前，请直接输入 [Release 预构建包](https://github.com/kleinklein0824/dsh-official-skin/releases/download/v1.1.10/dsh-official-skin-1.1.10.tgz) 的地址：
+打开 DSH Desktop 后进入 **插件 → 添加插件**。优先输入 npm 包规格 `dsh-official-skin@1.1.11`；也可以输入 [Release 预构建包](https://github.com/kleinklein0824/dsh-official-skin/releases/download/v1.1.11/dsh-official-skin-1.1.11.tgz) 的地址：
 
 ```text
-https://github.com/kleinklein0824/dsh-official-skin/releases/download/v1.1.10/dsh-official-skin-1.1.10.tgz
+https://github.com/kleinklein0824/dsh-official-skin/releases/download/v1.1.11/dsh-official-skin-1.1.11.tgz
 ```
 
 确认安装后，按应用提示启用插件，并完全退出、重新打开 DSH Desktop。
 
-也可以改用仓库 tag 或 [Release](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.1.10) 里的 `.zip` 包：
+也可以改用仓库 tag 或 [Release](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.1.11) 里的 `.zip` 包：
 
 ```text
-github:kleinklein0824/dsh-official-skin#v1.1.10
+github:kleinklein0824/dsh-official-skin#v1.1.11
 ```
 
-截至 2026-12-18，npm 的 `dist-tags.latest` 仍指向 `1.1.9`；`1.1.10` 已发布到 GitHub 标签与 Release，但尚未发布到 npm。`dsh-official-skin@1.1.10` 的 npm 安装规格在发布成功前会失败；可用版本以 [npm 页面](https://www.npmjs.com/package/dsh-official-skin) 为准。
+截至 2026-12-18，npm 的 `dist-tags.latest` 指向 `1.1.11`，提供 source provenance attestation。`1.1.10` 的运行时同样已修复，但该包内的 README 停留在发布前状态；`1.1.11` 仅同步文档与版本元数据，建议直接安装 `1.1.11`。可用版本以 [npm 页面](https://www.npmjs.com/package/dsh-official-skin) 为准。
 
 ### 方式二：DSH Web 直接安装
 
 终端执行：
 
 ```bash
-dsh plugin --profile web add "github:kleinklein0824/dsh-official-skin#v1.1.10"
+dsh plugin --profile web add "github:kleinklein0824/dsh-official-skin#v1.1.11"
 ```
 
-安装完成后刷新 DSH Web，或重新执行 `dsh web`。待 `1.1.10` 在 npm 发布后，也可以使用 `dsh-official-skin@1.1.10`；当前 npm 最新仍是 `1.1.9`，该版本不包含 `0.3.0-rc.4` 的动画门控修复。
+安装完成后刷新 DSH Web，或重新执行 `dsh web`。也可以直接从 npm 安装：
+
+```bash
+dsh plugin --profile web add "dsh-official-skin@1.1.11"
+```
+
+`1.1.9` 及更早版本不包含 `0.3.0-rc.4` 的动画门控修复。
 
 ### 方式三：通过插件市场安装
 
-以下两个社区插件市场均提供本皮肤的入口：dsh-market 已关联 npm 包 `dsh-official-skin`；DSH 皮肤市场与 awesome-dsh-plugin 当前的条目仍指向 `1.1.9`。本版准备了条目更新申请，但 npm 的 `1.1.10` 尚未发布，皮肤市场的固定安装目标需待 npm 发布后由维护者刷新；合并与目录刷新前，从市场安装的版本仍是 `1.1.9`。它们是独立插件，安装来源和更新方式以各自条目及合并状态为准；已安装本皮肤的话，无需再重复安装。
+以下两个社区插件市场均提供本皮肤的入口：dsh-market 已关联 npm 包 `dsh-official-skin`，会优先从 npm 安装，新装或更新时可取得 npm 最新的 `1.1.11`。DSH 皮肤市场与 awesome-dsh-plugin 的条目更新申请（PR #299 / #24288）仍在等待维护者审核；合并并刷新目录前，两者固定安装的版本仍是 `1.1.9`，不包含本次修复。它们是独立插件，安装来源和更新方式以各自条目及合并状态为准；需要立即使用修复版时，请按方式一或方式二直接安装。
 
 #### dsh-market
 
@@ -143,18 +149,18 @@ dsh plugin --profile web add "dsh-skin-market@latest"
 
 之后在 DSH 的皮肤市场里搜索 `dsh-official-skin`（条目 id `kleinklein0824.dsh.official.skin`）即可安装。
 
-- 截至本版发布，条目固定到已发布的 `dsh-official-skin@1.1.9`，`install.npm.version` 与 `install.desktop.packageVersion` 均为 `1.1.9`，`compatibility.dsh` 为 `^0.3.0-rc.1`（`platform: web`，Desktop 使用内嵌 Web 客户端）。本版只准备更新条目说明，不改写机器维护的固定版本；`1.1.9` 不包含 `0.3.0-rc.4` 的动画门控修复，固定版本需待 npm `1.1.10` 发布后由市场维护者刷新。
+- 截至 2026-12-18，目录条目固定到 `dsh-official-skin@1.1.9`，`install.npm.version` 与 `install.desktop.packageVersion` 均为 `1.1.9`，`compatibility.dsh` 为 `^0.3.0-rc.1`（`platform: web`，Desktop 使用内嵌 Web 客户端）。已提交更新申请 PR [#299](https://github.com/kingOfSoySauce/dsh-skin-market/pull/299)，只更新条目说明与安装提示，不改写机器维护的固定版本；`1.1.9` 不包含 `0.3.0-rc.4` 的动画门控修复，固定版本需待申请合并、由市场维护者刷新目录后更新。
 - 收录 PR [#278](https://github.com/kingOfSoySauce/dsh-skin-market/pull/278) 于 2026-12-13 合入 `1.1.9` 的描述更新；兼容声明更新 PR [#286](https://github.com/kingOfSoySauce/dsh-skin-market/pull/286) 于 2026-12-15 合入，同日重新生成的 `data/catalog.json` 已包含新的 `^0.3.0-rc.1` 声明。
 - 目录由 dsh-skin-market 上游仓库定期重新生成；如果本机市场界面仍显示旧声明，刷新目录或重启市场后再查看。
 
 #### awesome-dsh-plugin
 
-[awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 是一份资源清单，不是安装器。本插件已收录其中（PR [#22722](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/22722) 于 2026-12-13 合并）；当前上游条目仍写 `1.1.9`，本版准备了指向 `v1.1.10` Release 预构建包的条目更新申请，合并前请直接使用上面的 Release 预构建包。
+[awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 是一份资源清单，不是安装器。本插件已收录其中（PR [#22722](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/22722) 于 2026-12-13 合并）；上游条目仍写 `1.1.9`。已提交更新申请 PR [#24288](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/24288)，在说明中标注 `0.3.0-rc.4` 修复并给出 npm `1.1.11` 与 Release `v1.1.11` 的安装入口；合并前清单仍可能展示旧版本号，请直接按方式一或方式二安装。
 
 ### 安装说明
 
-- **DSH Desktop：** 使用应用内 **插件 → 添加插件**，当前填入上面的 `v1.1.10` Release `.tgz` 地址；安装、启用和重启均由桌面应用管理。
-- **npm：** npm 最新仍是 `1.1.9`，不包含本次修复；`1.1.10` 已推送到 GitHub 标签与 Release，但尚未发布到 npm。`1.1.8` 是不支持 `0.3.x` 的旧版，请不要在 `0.3.0-rc.1` / `0.3.0-rc.4` 宿主上安装它。GitHub tag 与 Release 预构建包是发布前安装 `1.1.10` 的方式。
+- **DSH Desktop：** 使用应用内 **插件 → 添加插件**，填入 npm 包规格 `dsh-official-skin@1.1.11`，或上面的 `v1.1.11` Release `.tgz` 地址；安装、启用和重启均由桌面应用管理。
+- **npm：** 最新版为 `1.1.11`，已包含本次修复并通过 Trusted Publishing 发布；`1.1.10` 也包含相同运行时修复，但包内 README 未同步发布后的状态。`1.1.8` 是不支持 `0.3.x` 的旧版，请不要在 `0.3.0-rc.1` / `0.3.0-rc.4` 宿主上安装它。
 - **平台：** 包内声明为 `dsh.client.platform = "web"`，DSH Desktop 使用同一套内嵌 Web 客户端加载皮肤，因此 Web 与 Desktop 共用客户端实现。
 
 ### 本地开发

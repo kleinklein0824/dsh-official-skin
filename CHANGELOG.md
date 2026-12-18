@@ -6,12 +6,21 @@
 
 包版本以 `package.json` 为准，发布时同步 README、Git 标签与 npm 包。
 
+## [1.1.11] - 2026-12-18
+
+### 发布与文档
+
+- 发布后的文档同步版：运行时代码、`lib/client.js`、`lib/index.js`、`cordis.patch.yml` 与 `engines.dsh` 均与 `1.1.10` 相同，仅更新版本元数据、README、CHANGELOG 与兼容性记录中的真实发布状态。
+- `1.1.10` 是首次发布到 npm 的修复版；发布后才发现该包内的 README 与 CHANGELOG 仍停留在发布前文本（例如仍写“npm 最新为 1.1.9”“尚未发布”）。`1.1.11` 让 npm 页面随包展示的文档与 GitHub 仓库、Release 状态一致，因此建议安装 `1.1.11`。
+- 发布方式已配置为 npm Trusted Publisher（GitHub Actions OIDC），`publish-npm.yml` 会确认实际使用 npm 11 再执行 `npm publish --provenance --access public`，无需长期 npm token。
+- 已向 [DSH 皮肤市场 PR #299](https://github.com/kingOfSoySauce/dsh-skin-market/pull/299) 与 [awesome-dsh-plugin PR #24288](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/24288) 提交条目更新申请；合并和目录刷新前，市场固定安装版本仍为 `1.1.9`，可直接从 npm 或本页 Release 安装 `1.1.11`。
+
 ## [1.1.10] - 2026-12-18
 
 ### 发布状态
 
-- GitHub 标签与 Release `v1.1.10` 已发布，附件包含修复后的预构建包。
-- npm 上最新版本仍是 `1.1.9`；`1.1.10` 的 npm 发布尚未成功（本机 npm 凭据无效，仓库也未配置 npm Trusted Publisher）。在 npm 发布完成前，`dsh-official-skin@1.1.10` 的 npm 安装命令不可用，请使用本页 Release 的预构建包或 GitHub 标签；本机现有 `link:` 部署已加载修复。
+- 本版是首次实际发布到 npm 的修复版，GitHub 标签、Release 与 npm 包均已发布；发布时采用 Trusted Publishing（OIDC），包内包含本次运行时修复与 provenance attestation。
+- 本版包内的 README 与 CHANGELOG 是发布前文本，未包含发布成功后的状态；该文档同步问题由 `1.1.11` 修正，运行时修复与验证结论不变。
 
 ### 修复
 

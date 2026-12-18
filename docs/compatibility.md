@@ -4,7 +4,7 @@
 
 ## 0.3.0-rc.4 兼容性复核与动画门控修复
 
-核对日期：2026-12-18（Asia/Shanghai）。插件版本：1.1.10。宿主：DSH `0.3.0-rc.4`（Desktop，本机 `desktop` profile，`link:` 安装）。
+核对日期：2026-12-18（Asia/Shanghai）。插件版本：1.1.11（运行时与首次发布修复版 1.1.10 相同，仅同步发布文档与版本元数据）。宿主：DSH `0.3.0-rc.4`（Desktop，本机 `desktop` profile，`link:` 安装）。
 
 ### 结论
 
@@ -26,7 +26,7 @@
 | 本机真实 DSH Desktop `0.3.0-rc.4`（`link:`，刷新后加载新客户端） | 通过 | 不可见常驻浮层存在时 `animPaused=false`；三条 WebGL 循环持续绘制；指针移动会更新鲸鱼 `uMouse` 并产生画面变化；部署标记 `33` |
 | 真实页面自动回归 | 通过 | 35 项全部通过，包含隐藏浮层不暂停、可见弹层暂停、关闭后恢复、主题切换、布局与重载检查 |
 | 真实页面视觉复核 | 通过 | 深色与浅色实拍均已目视检查，粒子鲸鱼清晰可见、主题切换正常、只有一个主题按钮 |
-| 静态检查与打包 | 通过 | `node --check lib/client.js`、`node --check lib/index.js`、`npm pack` 文件清单与校验 |
+| 静态检查与打包 | 通过 | `node --check lib/client.js`、`node --check lib/index.js`、`npm pack` 文件清单与校验；npm 1.1.10 已发布并核对修复代码与 attestation，1.1.11 仅同步文档与版本元数据 |
 
 ### 未覆盖
 
