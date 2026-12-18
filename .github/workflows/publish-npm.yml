@@ -1,9 +1,10 @@
 name: Publish to npm
 
 # 发布流程的自动化收尾：当 GitHub Release 发布时，把该 tag 的包发到 npm。
-# 一次性准备：在仓库 Settings → Secrets and variables → Actions 里添加 NPM_TOKEN
-# （npm 账号 kleinwu 的 Granular Access Token，读写、仅限 dsh-official-skin）。
-# 没有配置 secret 时，这个工作流会跳过发布并正常退出，不会把 Release 弄红。
+# 首选 npm Trusted Publishing（GitHub OIDC）：需要在 npmjs.com 的包设置里
+# 把本仓库的 publish-npm.yml 配为 Trusted Publisher。
+# 也保留 NPM_TOKEN（npm 账号 kleinwu 的 Granular Access Token）作为备用；
+# 两者都没有配置时 npm 会拒绝发布，任务失败，不再把“跳过”伪装成成功。
 
 on:
   release:
@@ -33,10 +34,15 @@ jobs:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
 
+      - name: Use npm CLI with Trusted Publishing support
+        run: sudo npm install --global npm@11 && npm --version
+
       - name: Check tag matches package.json version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           set -euo pipefail
-          tag="${{ github.event.release.tag_name || inputs.tag }}"
+          tag="$RELEASE_TAG"
           version="$(node -p "require('./package.json').version")"
           expected="v${version}"
           if [ "$tag" != "$expected" ]; then
@@ -50,14 +56,15 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           set -euo pipefail
-          if [ -z "${NODE_AUTH_TOKEN}" ]; then
-            echo "未配置 NPM_TOKEN secret，跳过 npm 发布。"
-            echo "在仓库 Settings → Secrets and variables → Actions 添加 NPM_TOKEN 后重新运行本工作流即可。"
-            exit 0
-          fi
           version="$(node -p "require('./package.json').version")"
           if npm view "dsh-official-skin@${version}" version >/dev/null 2>&1; then
             echo "npm 上已存在 ${version}，跳过发布。"
             exit 0
+          fi
+          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+            echo "NPM_TOKEN secret 为空，尝试用 GitHub OIDC 通过 npm Trusted Publishing 发布。"
+            unset NODE_AUTH_TOKEN
+          else
+            echo "使用 NPM_TOKEN 发布并生成 provenance。"
           fi
           npm publish --access public --provenance
