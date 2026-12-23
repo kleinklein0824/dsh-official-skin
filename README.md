@@ -10,9 +10,9 @@
   <img alt="render" src="https://img.shields.io/badge/render-WebGL2-000000.svg">
 </p>
 
-> **兼容范围：** 支持 DSH Web 与 DSH Desktop `^0.3.0-rc.1`。DSH Desktop 通过应用内嵌的 Web 界面加载本皮肤。2026-12-18 已在本机 DSH Desktop `0.3.0-rc.4` 的 `link:` 安装下实测 `1.1.10`：不可见常驻浮层不再误冻结极光、星座与粒子鲸鱼，真实页面回归 35 项全部通过；此前 `1.1.9` 也已在 `0.3.0-rc.1` 实机加载并注册两个主题按钮。仍停留在 `0.2.x` 的用户请继续使用 `1.1.8`。证据与边界见 [兼容性记录](docs/compatibility.md)，安装方式见[安装](#安装)。
+> **兼容范围（2026-12-24）：** 支持 DSH Web 与 DSH Desktop `^0.3.0-rc.1`，`engines.dsh` 保持不变。DSH Desktop 通过应用内嵌的 Web 界面加载本皮肤。`1.1.12` 已在基于本机 DSH `0.3.0-rc.5` 资源启动的隔离 Web 宿主中核对：主题切换、重载与宿主销毁 fiber 后的资源清理均通过，未发现要求改写加载器、主题服务或插槽调用的破坏性变化。`1.1.10` 起修复 `0.3.0-rc.4` 下不可见常驻浮层误冻结极光、星座与粒子鲸鱼的问题；此前 `1.1.9` 也在 `0.3.0-rc.1` 实机加载并注册两个主题按钮。仍停留在 `0.2.x` 的用户请继续使用 `1.1.8`。证据与边界见 [兼容性记录](docs/compatibility.md)，安装方式见[安装](#安装)。
 >
-> **发布与市场状态（2026-12-18）：** 修复版已发布到 npm：`dsh-official-skin@1.1.11`（`latest`）、GitHub 标签与 Release `v1.1.11` 均可直接安装。`1.1.10` 是首次发布修复版；`1.1.11` 同步了发布后的 README、CHANGELOG 与兼容性说明，运行时代码与 `1.1.10` 相同。`1.1.9` 及更早版本不包含本次修复。[DSH 皮肤市场](https://github.com/kingOfSoySauce/dsh-skin-market) 与 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 的条目更新申请已提交（PR [#299](https://github.com/kingOfSoySauce/dsh-skin-market/pull/299) / [#24288](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/24288)），尚待维护者审核；合并并刷新目录前，市场固定版本仍指向 `1.1.9`。各市场说明见下文「方式三」。
+> **当前版本（2026-12-24）：** `1.1.12`，适配 DSH `0.3.0-rc.5`。相对 `1.1.11`，本版重点加固客户端重载与卸载生命周期：宿主释放插件 fiber 时，幂等清理本插件拥有的 DOM、WebGL 上下文、动画帧、定时器、观察者和事件监听，避免重复背景、重复按钮与监听残留；同时收拢主题切换的定时重试。发行入口为 npm `dsh-official-skin@1.1.12` 与 GitHub 标签 / Release `v1.1.12`。`1.1.10` / `1.1.11` 保留为适配 `0.3.0-rc.4` 的上一版；`1.1.9` 及更早版本不包含弹窗门控修复。各市场同步情况见下文「方式三」。
 
 ---
 
@@ -48,7 +48,7 @@ DSH 原生界面是一套规整的灰白 / 深灰配色。这个插件在**不�
 
 - **不干扰功能面板**：对话框 / 菜单 / 列表 / 模态（`[role=dialog|menu|listbox]`、`[aria-modal]`）保持原生不透明，不会被「穿透」成半透明。
 - **切换丝滑**：两层底色交叉淡入 300ms，切换瞬间暂停 WebGL 循环 360ms，避免和合成抢主线程。
-- **不泄漏资源**：每次重载都会 `WEBGL_lose_context.loseContext()` 释放旧上下文、停掉旧 RAF、摘掉旧 DOM。
+- **不泄漏资源**：每次重载或宿主释放插件 fiber 时，都会释放本插件自己的 `WEBGL_lose_context.loseContext()`、停止动画帧与定时器、断开观察者、移除事件监听并摘掉旧 DOM；清理是幂等的，不触碰宿主或其他插件的资源。
 
 ---
 
@@ -80,50 +80,50 @@ DSH 原生界面是一套规整的灰白 / 深灰配色。这个插件在**不�
 
 | 项目 | 状态 |
 | --- | --- |
-| DSH Web | `^0.3.0-rc.1`；已在 `0.3.0-rc.1`、`0.3.0-rc.4` 实机核对，验证范围见[兼容性](#兼容性) |
-| DSH Desktop | 同上，通过桌面应用内嵌的 Web 界面加载 |
-| npm 包名 | `dsh-official-skin`；npm 最新 `1.1.11`，已修复 `0.3.0-rc.4` 粒子动画交互（`0.2.x` 宿主请用 `1.1.8`） |
+| DSH Web | `^0.3.0-rc.1`；`1.1.12` 已在基于 `0.3.0-rc.5` 资源的隔离 Web 宿主核对，`0.3.0-rc.1` / `0.3.0-rc.4` 为历史实机记录，验证范围见[兼容性](#兼容性) |
+| DSH Desktop | 同上，通过桌面应用内嵌的 Web 界面加载；`1.1.12` 的 rc.5 证据来自隔离 Web 宿主，不等同于原生窗口或完整 Desktop 场景复测 |
+| npm 包名 | `dsh-official-skin`；当前发行版 `1.1.12`，适配 `0.3.0-rc.5` 并加固重载清理；`1.1.10` 起修复 `0.3.0-rc.4` 粒子动画交互（`0.2.x` 宿主请用 `1.1.8`） |
 | 插件 Node.js 要求 | `>=20`；运行 DSH CLI 时遵守宿主自身的 Node 最低版本要求（Desktop 使用内置运行时） |
 
 兼容范围同时写在 `package.json` 的 `engines.dsh` 中。低于 `0.3.0-rc.1` 的宿主（包括 `0.2.x` 全部分支）不在本版声明范围内，安装后会被宿主判为不兼容；停留在 `0.2.x` 的安装继续使用 `1.1.8`。DSH 会把预发布版本纳入兼容判断，真实 `0.3.0-rc.1` 与 `0.3.0-rc.4` 宿主均接受 `^0.3.0-rc.1`。
 
 ### 方式一：DSH Desktop（推荐）
 
-打开 DSH Desktop 后进入 **插件 → 添加插件**。优先输入 npm 包规格 `dsh-official-skin@1.1.11`；也可以输入 [Release 预构建包](https://github.com/kleinklein0824/dsh-official-skin/releases/download/v1.1.11/dsh-official-skin-1.1.11.tgz) 的地址：
+打开 DSH Desktop 后进入 **插件 → 添加插件**。优先输入 npm 包规格 `dsh-official-skin@1.1.12`；也可以输入 [Release 预构建包](https://github.com/kleinklein0824/dsh-official-skin/releases/download/v1.1.12/dsh-official-skin-1.1.12.tgz) 的地址：
 
 ```text
-https://github.com/kleinklein0824/dsh-official-skin/releases/download/v1.1.11/dsh-official-skin-1.1.11.tgz
+https://github.com/kleinklein0824/dsh-official-skin/releases/download/v1.1.12/dsh-official-skin-1.1.12.tgz
 ```
 
 确认安装后，按应用提示启用插件，并完全退出、重新打开 DSH Desktop。
 
-也可以改用仓库 tag 或 [Release](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.1.11) 里的 `.zip` 包：
+也可以改用仓库 tag 或 [Release](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.1.12) 里的 `.zip` 包：
 
 ```text
-github:kleinklein0824/dsh-official-skin#v1.1.11
+github:kleinklein0824/dsh-official-skin#v1.1.12
 ```
 
-截至 2026-12-18，npm 的 `dist-tags.latest` 指向 `1.1.11`，提供 source provenance attestation。`1.1.10` 的运行时同样已修复，但该包内的 README 停留在发布前状态；`1.1.11` 仅同步文档与版本元数据，建议直接安装 `1.1.11`。可用版本以 [npm 页面](https://www.npmjs.com/package/dsh-official-skin) 为准。
+`1.1.12` 由 GitHub Release 触发的 Trusted Publishing（OIDC）工作流发布到 npm，并提供 source provenance attestation。`1.1.11` 是适配 `0.3.0-rc.4` 的前一发行版；使用 `0.3.0-rc.5` 时建议直接安装 `1.1.12`。可用版本以 [npm 页面](https://www.npmjs.com/package/dsh-official-skin) 为准。
 
 ### 方式二：DSH Web 直接安装
 
 终端执行：
 
 ```bash
-dsh plugin --profile web add "github:kleinklein0824/dsh-official-skin#v1.1.11"
+dsh plugin --profile web add "github:kleinklein0824/dsh-official-skin#v1.1.12"
 ```
 
 安装完成后刷新 DSH Web，或重新执行 `dsh web`。也可以直接从 npm 安装：
 
 ```bash
-dsh plugin --profile web add "dsh-official-skin@1.1.11"
+dsh plugin --profile web add "dsh-official-skin@1.1.12"
 ```
 
-`1.1.9` 及更早版本不包含 `0.3.0-rc.4` 的动画门控修复。
+`1.1.9` 及更早版本不包含 `0.3.0-rc.4` 的动画门控修复；`1.1.12` 额外包含 `0.3.0-rc.5` 核对与重载生命周期加固。
 
 ### 方式三：通过插件市场安装
 
-以下两个社区插件市场均提供本皮肤的入口：dsh-market 已关联 npm 包 `dsh-official-skin`，会优先从 npm 安装，新装或更新时可取得 npm 最新的 `1.1.11`。DSH 皮肤市场与 awesome-dsh-plugin 的条目更新申请（PR #299 / #24288）仍在等待维护者审核；合并并刷新目录前，两者固定安装的版本仍是 `1.1.9`，不包含本次修复。它们是独立插件，安装来源和更新方式以各自条目及合并状态为准；需要立即使用修复版时，请按方式一或方式二直接安装。
+以下社区插件市场均已收录本皮肤：dsh-market 已关联 npm 包 `dsh-official-skin`，会优先从 npm 安装，新装或更新时可取得 npm 的最新稳定版。DSH 皮肤市场与 awesome-dsh-plugin 的条目更新申请（PR [#299](https://github.com/kingOfSoySauce/dsh-skin-market/pull/299) / [#24288](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/24288)）均已于 2026-12-18 合并；截至 2026-12-24 发布 `1.1.12` 前核对，两者公开条目仍固定为 `1.1.11`，已包含 `0.3.0-rc.4` 动画修复，但尚未包含 `1.1.12` 的 rc.5 重载清理。市场目录刷新节奏由各自维护方决定；需要立即使用 `1.1.12` 时，请按方式一或方式二直接安装。
 
 #### dsh-market
 
@@ -149,18 +149,18 @@ dsh plugin --profile web add "dsh-skin-market@latest"
 
 之后在 DSH 的皮肤市场里搜索 `dsh-official-skin`（条目 id `kleinklein0824.dsh.official.skin`）即可安装。
 
-- 截至 2026-12-18，目录条目固定到 `dsh-official-skin@1.1.9`，`install.npm.version` 与 `install.desktop.packageVersion` 均为 `1.1.9`，`compatibility.dsh` 为 `^0.3.0-rc.1`（`platform: web`，Desktop 使用内嵌 Web 客户端）。已提交更新申请 PR [#299](https://github.com/kingOfSoySauce/dsh-skin-market/pull/299)，只更新条目说明与安装提示，不改写机器维护的固定版本；`1.1.9` 不包含 `0.3.0-rc.4` 的动画门控修复，固定版本需待申请合并、由市场维护者刷新目录后更新。
+- 截至 2026-12-24 发布 `1.1.12` 前核对，目录条目已由维护流程更新到 `dsh-official-skin@1.1.11`（`install.npm.version`、`install.desktop.packageVersion` 与 `install.version` 均为 `1.1.11`，`install.commit` 为 `47af90820962ef65fb32a84148defca638f4e320`），`compatibility.dsh` 为 `^0.3.0-rc.1`。PR [#299](https://github.com/kingOfSoySauce/dsh-skin-market/pull/299) 于 2026-12-18 合并，早先“固定 `1.1.9`、待审核”的状态已结束；`1.1.11` 含 `0.3.0-rc.4` 动画修复，但不含 `1.1.12` 的生命周期加固，固定版本刷新以上游目录为准。
 - 收录 PR [#278](https://github.com/kingOfSoySauce/dsh-skin-market/pull/278) 于 2026-12-13 合入 `1.1.9` 的描述更新；兼容声明更新 PR [#286](https://github.com/kingOfSoySauce/dsh-skin-market/pull/286) 于 2026-12-15 合入，同日重新生成的 `data/catalog.json` 已包含新的 `^0.3.0-rc.1` 声明。
 - 目录由 dsh-skin-market 上游仓库定期重新生成；如果本机市场界面仍显示旧声明，刷新目录或重启市场后再查看。
 
 #### awesome-dsh-plugin
 
-[awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 是一份资源清单，不是安装器。本插件已收录其中（PR [#22722](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/22722) 于 2026-12-13 合并）；上游条目仍写 `1.1.9`。已提交更新申请 PR [#24288](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/24288)，在说明中标注 `0.3.0-rc.4` 修复并给出 npm `1.1.11` 与 Release `v1.1.11` 的安装入口；合并前清单仍可能展示旧版本号，请直接按方式一或方式二安装。
+[awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 是一份资源清单，不是安装器。本插件已收录其中（PR [#22722](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/22722) 于 2026-12-13 合并）。PR [#24288](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/24288) 已于 2026-12-18 合并；截至 2026-12-24 发布 `1.1.12` 前核对，公开条目仍指向 `v1.1.11` 的预构建包与说明，含 `0.3.0-rc.4` 动画修复，尚未同步 `1.1.12`。安装请按方式一或方式二，清单条目仅作展示。
 
 ### 安装说明
 
-- **DSH Desktop：** 使用应用内 **插件 → 添加插件**，填入 npm 包规格 `dsh-official-skin@1.1.11`，或上面的 `v1.1.11` Release `.tgz` 地址；安装、启用和重启均由桌面应用管理。
-- **npm：** 最新版为 `1.1.11`，已包含本次修复并通过 Trusted Publishing 发布；`1.1.10` 也包含相同运行时修复，但包内 README 未同步发布后的状态。`1.1.8` 是不支持 `0.3.x` 的旧版，请不要在 `0.3.0-rc.1` / `0.3.0-rc.4` 宿主上安装它。
+- **DSH Desktop：** 使用应用内 **插件 → 添加插件**，填入 npm 包规格 `dsh-official-skin@1.1.12`，或上面的 `v1.1.12` Release `.tgz` 地址；安装、启用和重启均由桌面应用管理。
+- **npm：** 当前发行版为 `1.1.12`，包含 `0.3.0-rc.5` 核对与重载生命周期加固，通过 Trusted Publishing 发布。`1.1.11` 保留为 `0.3.0-rc.4` 适配版；`1.1.8` 是不支持 `0.3.x` 的旧版，请不要在 `0.3.x` 宿主上安装它。
 - **平台：** 包内声明为 `dsh.client.platform = "web"`，DSH Desktop 使用同一套内嵌 Web 客户端加载皮肤，因此 Web 与 Desktop 共用客户端实现。
 
 ### 本地开发
@@ -249,8 +249,9 @@ dsh-official-skin/
 
 ## 兼容性
 
-- 声明范围：DSH Web / Desktop `^0.3.0-rc.1`。`0.3.0-rc.4` 已有本机 Desktop 实机验证（`link:` 安装，`1.1.10` 的粒子交互修复、主题切换与回归见[兼容性记录](docs/compatibility.md)），Desktop 使用同一套内嵌 Web 客户端。
-- `0.3.0-rc.4`（2026-12-18 核对）：新版会把不可见的对话框节点常驻在 DOM 中，`1.1.9` 的弹窗门控因此把背景动画一直暂停。`1.1.10` 只把当前可见的浮层算作弹窗，并监听 `#root` 之外的浮层变化；真实弹窗仍暂停动画，关闭后恢复。`engines.dsh` 无需改动。
+- 声明范围：DSH Web / Desktop `^0.3.0-rc.1`。`0.3.0-rc.4` 有本机 Desktop 实机验证记录（`link:` 安装，`1.1.10` 的粒子交互修复、主题切换与回归见[兼容性记录](docs/compatibility.md)）；`0.3.0-rc.5` 的 `1.1.12` 证据来自基于本机安装资源的隔离 Web 宿主，详见[兼容性记录](docs/compatibility.md)。Desktop 使用同一套内嵌 Web 客户端。
+- `0.3.0-rc.5`（2026-12-24 核对）：模块加载器、主题服务、会话 / 浮层插槽与 Cordis `ctx.effect` 生命周期契约未发现需要迁移皮肤的破坏性变化，`engines.dsh` 保持 `^0.3.0-rc.1`。`1.1.12` 将客户端销毁接入宿主 fiber 生命周期，并补齐重载时对 DOM、WebGL、动画帧、定时器、观察者、事件监听与全局状态的幂等清理；部署标记更新为 `34`。
+- `0.3.0-rc.4`（2026-12-18 核对）：新版会把不可见的对话框节点常驻在 DOM 中，`1.1.9` 的弹窗门控因此把背景动画一直暂停。`1.1.10` 只把当前可见的浮层算作弹窗，并监听 `#root` 之外的浮层变化；真实弹窗仍暂停动画，关闭后恢复。`1.1.12` 保留该门控修复，`engines.dsh` 无需改动。
 - `0.3.0-rc.1`（2026-12-13 核对）：旧声明 `^0.2.1-rc.5 || ^0.2.2-rc.1` 会把 `0.3.x` 排除，宿主拒绝加载；`1.1.9` 将 `engines.dsh` 上移到 `^0.3.0-rc.1`，插件正常进入 `active`，两个主题按钮插槽注册成功。官方源码中的模块加载器、主题服务与插槽契约与皮肤现有调用方式一致。本次未重新执行真实 WebGL 画面、GPU 性能、移动侧栏或原生 Windows 标题栏回归。
 - `0.2.2-rc.3` / `0.2.2-rc.1`：属于历史核对记录（对应 `1.1.8` / `1.1.6`），宿主源码、兼容函数与隔离 DOM 证据见 [兼容性记录](docs/compatibility.md)，其验证范围不自动扩大到 `1.1.9`。
 - 当前版本及具体证据见 [兼容性核对记录](docs/compatibility.md)。
@@ -281,13 +282,14 @@ Chromium 对同时存在的 WebGL 上下文有上限。本插件已在重载时�
 - 深度界面扫描分帧执行，聊天流式输出时不会因反复全量扫描而明显卡顿。
 - 弹窗打开时暂停背景动画，关闭后自动恢复；不可见或零尺寸的常驻浮层不会暂停动画。
 - 输入框玻璃模糊移到独立图层，鼠标停在发送键上时不再持续闪烁。
-- 插件重载时会清理旧实例，避免动画叠层和资源泄漏。
+- 客户端实例由宿主 Cordis fiber 生命周期托管：`apply` 注册清理函数，宿主释放 fiber 时调用幂等的 `dispose`；同时保留旧版 `window.__dshDsDispose` 兼容入口与遗留定时器清理。重载后只保留一份背景、样式、按钮和统计对象，不叠加动画帧或事件监听。
+- 销毁时只释放本插件拥有的资源：移除背景根节点、样式、主题按钮与诊断对象，取消动画帧、超时 / 间隔定时器、主题切换重试，断开 `MutationObserver`，移除 window / document 监听，恢复 body 主题类并调用 `loseContext()`；不会移除宿主或其他插件的监听。宿主侧动画仍会在可见弹窗打开时暂停、关闭后恢复。
 
 ---
 
 ## 版本记录
 
-最新版本、修复内容和历史变更见 [CHANGELOG.md](./CHANGELOG.md)。
+最新版本为 `1.1.12`（2026-12-24），修复内容、验证范围和历史变更见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ---
 
