@@ -2,23 +2,47 @@
 
 本文件按核对时间从新到旧排列。每条记录写明核对对象、一手源码位置、真实宿主证据与未覆盖范围；历史记录不因新版本发布而扩大其验证范围。
 
-## 1.3.4：跃鲸设置「保存设置」确认与草稿 / 校验（2026-12-24 发布）
+## 1.3.5：「鲸跃云澜」/ Whale over Cloud Waves 正式命名（2026-12-24）
+
+核对日期：2026-12-24（America/Los_Angeles）。包版本与诊断 API 为 `1.3.5`，部署副本标记 `42`，`BUILD "20261224-0636"`，验收用 `lib/client.js` SHA-256 `D4D6FC0840B2E362460C7DDFE34B0891084833E4CFCC25ABAE526EC517DACADE`（仓库与 staging 一致）。环境为基于本机已安装 DSH `0.3.0-rc.5` 服务端、客户端 bundle 与真实 Cordis fiber 的隔离 Web profile，由 Playwright 驱动 Chromium。**隔离 Web 证据不等同于原生 Windows Desktop 窗口、真实 GPU 帧时间或真实模型对话端到端。**
+
+### 变更范围与保留项
+
+- 用户要求确认动画名字为「鲸跃云澜」/ `Whale over Cloud Waves` 并完整同步发布。`package.json`、`lib/client.js`、设置卡片、README、更新日志、兼容性记录、通知与设置截图均更新到新名称，不把含旧名的历史版本截图宣称为 `1.3.5`。
+- 中文卡片标题为「鲸跃云澜 · 触发设置」，说明使用「鲸跃云澜」；发送 / 回复选显式写出该名称，预览按钮为「预览鲸跃云澜」；「保存设置」「恢复默认」、蓝色主按钮与保存状态行继续保留。英文标题为 `Whale over Cloud Waves · triggers`，发送 / 回复选项为 `Whale over Cloud Waves · after sending` / `after a reply`，说明、预览及外层诊断标签使用英文新名；保存按钮和流程不变。
+- 保留 `1.3.4` 的草稿 / 已保存配置分离、显式保存、关闭或 Escape 或外点放弃、重置需确认、越界拦截与原配置不变；保留 `1.3.3` 的浅色首页官方原生自动重播 / 手动点击、发送后 / 回复结束后 / 预览的官方同源背景叠鲸，以及深色、减少动态、隐藏、模态、草稿与卸载门控。默认配置、归档视觉、公开 API、`lib/index.js`、`engines.dsh`、`cordis.patch.yml` 及依赖列表未改；没有添加鱼群或额外后台循环。内部 CSS / `data-*` / 素材键保持内部标识，不承诺用户依赖其拼写。
+
+### 25 / 25 项专项隔离验收：全部通过
+
+`node --check lib/client.js` 与验收脚本语法检查通过；验收报告：本轮 ops 工作区外 `evidence/settings-save-qa-135/report.json`，`passed:25, total:25, runtimeErrors:[]`，进程退出码 0，开始时间 `2026-12-24T14:37:27.939Z`。证据位于同一目录，包含 `settings135-default.png`、`settings135-draft.png`、`settings135-saved.png`、`settings135-invalid.png`、`settings135-mobile.png`、`settings135-en-default.png`、`settings135-en-mobile.png`。仓库 `docs/preview-whale-settings.png` 取自上述中文默认截图（265669 bytes，SHA-256 `7C94EB47D97C2606FABED4D79BC99E62791915C0BA73AA30B34F674381E3500D`）。
+
+| 检查组 | 实测结果 |
+| --- | --- |
+| 上一版保存流程回归 | 原 22 项全部保留并通过：默认三项全开与值；蓝色「保存设置」在 Preview → Reset 后可见可操作；修改全部控件不提前应用或落盘；脏提示；关闭放弃与重开；保存写运行配置、存储与回填；绿色成功提示；整页重载回填；「恢复默认」只填草稿、关闭保留旧值、再保存才确认；越界单错 / 双错拦截与修正清错；Enter 保存；中文 `430×840` 窄屏无溢出保存可用 |
+| 中文正式名称 | 浅色卡片加载 `version:"1.3.5"`；标题、说明、发送 / 回复选项与预览按钮使用「鲸跃云澜」/「鲸跃云澜 · 触发设置」；面板文本无旧动效名残留；保存流程可完成 |
+| 英文正式名称 | 隔离测试页加载语言设为 `en-US` 时，标题、说明、选项、预览与诊断使用 `Whale over Cloud Waves`；无旧动效名残留，`Save settings` 可见可用 |
+| 英文窄屏 | 英文界面 `430×840` 下卡片、控件与保存按钮都在视口内，无横向溢出，保存可用 |
+| 运行错误 | 全程 0 个未捕获页面错误或控制台错误 |
+
+未覆盖：本轮没有重跑 `1.3.3` 的 37 项触发 / 主题专项或 `1.3.0` 的首页调度专项；英文通过隔离页的语言环境核对，不是完整原生多语言安装；未测真实模型回复端到端与 GPU 帧时间。`1.3.4` 的独立 22 / 22 与公开分发证据仍是历史记录，不并入本轮数字。
+
+## 1.3.4：鲸跃云澜设置「保存设置」确认与草稿 / 校验（2026-12-24 发布）
 
 核对日期：2026-12-24（America/Los_Angeles）。包版本与诊断 API 为 `1.3.4`，部署副本标记 `41`，`BUILD "20261224-0558"`，最终 `lib/client.js` SHA-256 `E6F78E391C8782BB831B7E838E366CE853D21823C5BAC451BE433B7EA17BD24E`。核对环境仍是基于本机已安装 DSH `0.3.0-rc.5` 服务端、客户端 bundle 与真实 Cordis fiber 的隔离 Web profile，staging 指向同哈希的 `lib/client.js`，由 Playwright 驱动 Chrome 无头。**隔离 Web 证据不等同于原生 Windows Desktop 窗口、真实 GPU 帧时间或真实模型对话端到端。**
 
 ### 目标与保留项
 
-- 用户要求给跃鲸触发设置卡片增加明确的「保存设置」按钮，进一步确保确认修改状态后才生效。
+- 用户要求给鲸跃云澜触发设置卡片增加明确的「保存设置」按钮，进一步确保确认修改状态后才生效。
 - `1.3.4` 保留 `1.3.3` 的全部既有触发与视觉：浅色空白首页官方原生周期自动 + 手动点击；发送后、回复结束与预览的官方同源图集背景叠鲸；深色 / 减少动态 / 模态 / 隐藏 / 草稿 / 卸载保护。未新增鱼群、未改宿主文件、未改变默认配置。
 - 未发布和已撤回的 `1.3.1` / `1.3.2` 不作为当前行为参考；`1.3.3` 的旧验证仍作为历史证据保留在下方。
 
 ### 实现与边界
 
 - **草稿、已保存配置与提示状态分离。** `getDefaultConfig()` 给出三项全开、间隔 `9000ms`、首轮 `1800ms`、发送 `650ms`、回复 `700ms`；打开面板或重载回填上次已保存配置。input / change 只更新 `draft`，不调用 `setConfig`、不写存储、不重排定时器；状态行对未保存修改显示“有未保存的修改 · 点击‘保存设置’后生效”，`data-tone="dirty"`。关闭、Escape、点击面板外放弃草稿，重新打开回到已保存值。
-- **显式保存是唯一的面板提交动作。** 右下角蓝色「保存设置」是 `type="button"`，位于「预览一次跃鲸」「恢复默认」之后；点击或数字输入框按 Enter 才执行 `saveDraft()`。校验通过后把两个数值规范到毫秒并回填，写入已保存配置与独立 `localStorage` 键，重排当前调度定时器，展示绿色“已保存并生效”及当前周期 / 开关状态。保存不重载页面、不重复创建面板或动画，重复保存幂等。
+- **显式保存是唯一的面板提交动作。** 右下角蓝色「保存设置」是 `type="button"`，位于「预览鲸跃云澜」「恢复默认」之后；点击或数字输入框按 Enter 才执行 `saveDraft()`。校验通过后把两个数值规范到毫秒并回填，写入已保存配置与独立 `localStorage` 键，重排当前调度定时器，展示绿色“已保存并生效”及当前周期 / 开关状态。保存不重载页面、不重复创建面板或动画，重复保存幂等。
 - **恢复默认与预览不绕过确认。** 「恢复默认」仅用默认值填草稿，显示尚未保存；必须再点“保存设置”才回到默认配置并持久化 / 清除旧配置。预览仍以已保存配置为门控并立即试播一轮，不修改草稿、开关、数值或存储，不触发任何模型调用。
 - **校验先于写入。** 空闲间隔只接受 `5–120` 秒，首次等待只接受 `0.5–60` 秒；空值、NaN、无穷、非数字和越界不会应用或写存储，对应输入框 `aria-invalid="true"` 标红并给出合法范围，旧运行配置保持不变；任一输入修正后即时清除其错误，所有错误清除且合法后保存成功。保存后的回显、存储与运行配置一致，避免“看似改了但没生效”。
-- **范围控制。** 修改只在 `lib/client.js` 的跃鲸设置配置 / 面板渲染 / 交互逻辑及版本标记；`lib/index.js`、`engines.dsh`、`cordis.patch.yml`、依赖列表、宿主文件不变。`setConfig()` 等程序化诊断入口保留；新增草稿并不增加后台定时循环。`README.md`、`CHANGELOG.md`、`NOTICE.md`、`package.json`、本记录与 `docs/preview-whale-settings.png` 随版本同步。
+- **范围控制。** 修改只在 `lib/client.js` 的鲸跃云澜设置配置 / 面板渲染 / 交互逻辑及版本标记；`lib/index.js`、`engines.dsh`、`cordis.patch.yml`、依赖列表、宿主文件不变。`setConfig()` 等程序化诊断入口保留；新增草稿并不增加后台定时循环。`README.md`、`CHANGELOG.md`、`NOTICE.md`、`package.json`、本记录与 `docs/preview-whale-settings.png` 随版本同步。
 
 ### 22 / 22 项专项隔离验收：全部通过
 
@@ -102,7 +126,7 @@
 
 - `engines.dsh` 保持 `^0.3.0-rc.1`，`lib/index.js`、`cordis.patch.yml`、包依赖与宿主文件未改，无新增依赖。改动都在客户端皮肤：`startLeapWhale()` 的触发调度 / 回退、只读 `uiSession` 订阅、属性 / 样式 / 设置面板与诊断 API。深色皮肤绘制和官方画布处理不增加新视觉；不增加鱼群或第二块官方鲸。
 - **配置**：`DEFAULT_CONFIG = { homeAuto:true, onSend:false, onReplyComplete:false, intervalMs:9000, firstDelayMs:1800, sendDelayMs:650, replyDelayMs:700 }`，存浏览器 `localStorage` 的独立 `CONFIG_KEY`；`normalizeConfig` 对布尔值严格回退默认，对数值做夹限：`intervalMs 5000..120000`、`firstDelayMs 500..60000`、`sendDelayMs/replyDelayMs 0..5000`。`setConfig(patch)` 只接受已知字段并即时写回 / 保存，`resetConfig()` 删存储回默认，切主题不重置。面板输入只覆盖周期、首轮等待与三个开关；发送 / 回复微调延迟仅由 API 设置。
-- **设置 UI**：皮肤在主题按钮左侧注入唯一一个滑杆按钮 `aria-label="跃鲸触发设置"`（英文环境对应 label），`aria-haspopup="dialog"` / `aria-expanded` 随开关变化；一个 `role="dialog"` 面板含三个原生 checkbox、两个 `input[type=number]`（step 0.5 秒 / 1 秒）、预览与恢复默认按钮，Escape 关闭并更新 `aria-expanded`；没有实现把键盘焦点显式送回滑杆按钮，也未做完整键盘焦点圈测试。按钮只在主题服务可用、插件活跃时工作；面板不阻止真实发送。隔离验收核对唯一性、默认值与持久化、无横向溢出；不声明做了独立的人工美学 / 对比度审查。
+- **设置 UI**：皮肤在主题按钮左侧注入唯一一个滑杆按钮 `aria-label="鲸跃云澜触发设置"`（英文环境对应 label），`aria-haspopup="dialog"` / `aria-expanded` 随开关变化；一个 `role="dialog"` 面板含三个原生 checkbox、两个 `input[type=number]`（step 0.5 秒 / 1 秒）、预览与恢复默认按钮，Escape 关闭并更新 `aria-expanded`；没有实现把键盘焦点显式送回滑杆按钮，也未做完整键盘焦点圈测试。按钮只在主题服务可用、插件活跃时工作；面板不阻止真实发送。隔离验收核对唯一性、默认值与持久化、无横向溢出；不声明做了独立的人工美学 / 对比度审查。
 - **首页周期**：保持 `1.3.0` 的原生优先路线。`armAuto(firstDelayMs)` 在浅色、正常动态、可见、非模态、首页且已有可见官方 `canvas[data-home-whale]` 时起一条 `setTimeout`；到期条件成立才 `triggerNative('auto')` 向官方画布发送合成主按钮点击，记录 `native-fused / auto`。官方正常播放由自身持续约 5.7 秒，皮肤通过 `MutationObserver` / rAF 观察并让位白鲸，消退后等 `intervalMs` 再排下一轮；不使用固定从起播计时的 interval。`manualTrigger("preview")` / 内部触发统一互斥：手动点、自动、预览或事件不会同时叠两条；播放中的事件按源码规则排一次。原生舞台缺画布、深色、减少动态、草稿、隐藏标签页或模态遮罩不会自动开播，条件消失清理定时器并复原白鲸。
 - **发送 / 回复事件**：`setupHostBridge()` 通过 `themeService` 注入的 `uiSession` 找到当前 adapter / session；不调用发送服务，不读取消息字符。订阅真实 `Session` 变更（实际绑定含 `notifier.onHostSessionSnapshot`），只投影 `sessionId / running / pendingSubmissions.length / lastEvent`。`running=false` 时新增 pending（或空闲直接进入 running）作为一次 `send` 信号；`running=true→false` 作为一次 `reply` 信号，含正常结束、停止或失败对应的统一完成信号；初次绑定与切 session 只建基线。信号触发前默认延迟 650 / 700ms，最终经与回退相同的门控创建皮肤 `#dsh-ds-leap` 2D canvas（`skin-fallback`，`playbackSurface:"conversation"`），结束后清理、恢复白鲸；首页且有官方 canvas 时仍可优先用官方舞台。会话内不会用皮肤画布冒充官方 `native-fused`，且回退位于独立背景层。
 - **待播 / 防护**：若 `send` 回退在播时收到 `reply`，只记一个 `queuedSource="reply"`，不创建第二个 canvas；当前动画自然结束后消费这一槽并播回复。再次事件不累加。关闭对应开关不发信号；两个都关，即使真实 Session 变化也不绘制。深色 / reduce / hidden / 模态 / 非可用会话使该次排期或绘制被取消；主题与媒体变化触发 `cancel()` / 重新同步周期。无宿主桥、非交互页面或会话尚未绑定，状态显示 `available:false` 并安全降级为仅首页 / 手动，不伪造回复。
@@ -145,13 +169,13 @@
 - 皮肤把官方 canvas 当作真实原生动效舞台，仅在浅色、插件启用且合法空白点击后让皮肤自己的白鲸让位。它不 preventDefault / stopPropagation，不替换官方事件处理，不复制官方位图，不读取/修改宿主文件来改变动画内容。
 - 原生路径只写 CSS 渲染样式和皮肤 `.dsh-ds-whale` 的 `style.opacity`，帧循环只读当前时间；不创建自研 canvas，不改变官方原有尺寸、交替逻辑、绘制内容或 DOM。缺原生时仍走旧自研路径，两条互斥。
 - 样式选择器：`html[data-dsh-ds-native-leap="on"] body:not([data-ds-dark-theme]) canvas[data-home-whale]`，默认 `opacity:var(--dsh-ds-native-whale-opacity,.90)`、`filter:var(--dsh-ds-native-whale-filter,grayscale(1) brightness(.50) sepia(1) saturate(6) hue-rotate(185deg) drop-shadow(0 0 .38px rgba(2,36,82,.95)))`。后者是为极细代码字与点阵对比做的渲染强化，不是官方默认肤色。CSS 变量可实时覆盖，卸载清 `data-dsh-ds-native-leap`。
-- 白鲸让位沿用 `1.2.0`：`envelope=smooth01(clamp01(p/.16))*(1-smooth01(clamp01((p-.80)/.20)))`，`resting=state.dark?1:.72`，`opacity=resting*(1-.88*envelope)`，`DURATION=5700`。原生在播时约 `0.0864`，到结束回 `.72`；深色、离开首页、reduce、dispose 即取消并复原。统计与测试证实原生路径零临时 canvas、零自研跃鲸节点、空闲零新增 rAF。
+- 白鲸让位沿用 `1.2.0`：`envelope=smooth01(clamp01(p/.16))*(1-smooth01(clamp01((p-.80)/.20)))`，`resting=state.dark?1:.72`，`opacity=resting*(1-.88*envelope)`，`DURATION=5700`。原生在播时约 `0.0864`，到结束回 `.72`；深色、离开首页、reduce、dispose 即取消并复原。统计与测试证实原生路径零临时 canvas、零自研版鲸跃云澜节点、空闲零新增 rAF。
 - `engines.dsh` 保持 `^0.3.0-rc.1`，`lib/index.js`、`cordis.patch.yml`、依赖与宿主 API 调用未新增。唯一运行时改动在客户端样式与 `startLeapWhale()`。
 
 ### 新增：空闲自动重播（部署标记 37）
 
-- 自动调度只对**浅色空白新会话首页 + 可见的官方 `canvas[data-home-whale]`**生效：`armAuto(1800)` 后首次起表，`autoTick()` 在 `!dark && !reduce && visibleState!=='hidden' && !active && !pending && !stageActive && onHomeSurface() && 有官方画布` 时调用 `triggerNative('auto')`，再按 `AUTO_INTERVAL=9000ms` 续一条 `setTimeout`。每轮由官方自己持续约 `5.5～5.7s`，皮肤不重画也不产生自研跃鲸节点。
-- 自动路径在诊断属性记 `data-leap-engine="native-fused"`、`data-leap-trigger="auto"`，向官方画布 `dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:window,button:0,detail:1}))`，复用官方 React 监听开始播放；手动空白路径仍直接由浏览器原生事件交给官方，**不写 `data-leap-trigger`、不派发合成事件**。两条路径都经过原有白鲸让位与蓝墨着色，不创建第二个跃鲸舞台。事件失败则停止舞台清 trigger，不产生未捕获错误。
+- 自动调度只对**浅色空白新会话首页 + 可见的官方 `canvas[data-home-whale]`**生效：`armAuto(1800)` 后首次起表，`autoTick()` 在 `!dark && !reduce && visibleState!=='hidden' && !active && !pending && !stageActive && onHomeSurface() && 有官方画布` 时调用 `triggerNative('auto')`，再按 `AUTO_INTERVAL=9000ms` 续一条 `setTimeout`。每轮由官方自己持续约 `5.5～5.7s`，皮肤不重画也不产生自研版鲸跃云澜节点。
+- 自动路径在诊断属性记 `data-leap-engine="native-fused"`、`data-leap-trigger="auto"`，向官方画布 `dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:window,button:0,detail:1}))`，复用官方 React 监听开始播放；手动空白路径仍直接由浏览器原生事件交给官方，**不写 `data-leap-trigger`、不派发合成事件**。两条路径都经过原有白鲸让位与蓝墨着色，不创建第二个鲸跃云澜舞台。事件失败则停止舞台清 trigger，不产生未捕获错误。
 - 自动不作用于旧版缺官方画布的宿主；那里只有手动点击才走 `skin-fallback`。输入框有未发送草稿（`element.value`）或标签页隐藏时自动顺延，清空 / 回到前台下一个 tick 恢复；`prefers-reduced-motion` 在播放中变更会立即停舞台、恢复白鲸并清 timer；深色 / 离开首页 / 卸载清 timer 或让位。`cancel()` 不永久停止自动，`dispose()` 移除 media 监听并注销；切深色时 `cancel()`；切回浅色或允许动态调用 `resumeAuto()` 重新起表。发送消息或回复完成不会在会话页触发，因为官方舞台只存在于新会话首页。
 - **官方并没有“多条小鱼一起游”**：核对 `dsh-v0.3.0-rc.5` 及可取历史（共检索 52 个 GitHub release / 53 个 tag，包含 v0.1.0-rc.7、v0.1.2-alpha.1、v0.1.5-alpha.1、v0.2.2-alpha.2、v0.2.3-alpha.1 等关键快照）后，`home-whale` 只有一块 `PixelWhale`，点阵 / 代码是同一条鲸的两个形态；`FishLogo` 是标题旁单枚悬停会动的鱼标，运行指示为单枚 `WhaleTail`。没有鱼群背景动画。README 只声明实际存在并经过验证的官方大鲸，不把单枚鱼标或忙碌指示说成鱼群。
 
@@ -161,10 +185,10 @@
 
 | 检查 | 实测结果 |
 | --- | --- |
-| A1 浅色空闲自动起播 | 页面就绪后无需点击，约 `1.8s`（页面 perf 约 `3.20s`）首次启动；诊断 `trigger:auto / engine:native-fused`；自研跃鲸节点不存在，零错误 |
+| A1 浅色空闲自动起播 | 页面就绪后无需点击，约 `1.8s`（页面 perf 约 `3.20s`）首次启动；诊断 `trigger:auto / engine:native-fused`；自研版鲸跃云澜节点不存在，零错误 |
 | A2 周期 | 实测四轮起播时间，间隔 `8871 / 9109 / 8963ms`，与 9000ms 起表目标一致，允许浏览器主线程抖动 |
 | A3 成形 / 消散 / 白鲸 | 四轮分别 `5517 / 5635 / 5617 / 5650ms`（正负采样帧容差）；峰值 raw 非零 `103520～112184`、`maxAlpha 115～131`；白鲸最低 `.0864`，结束 `raw=0`、`.72`；点阵 / 代码由官方交替 |
-| A4 产物 | 连续两轮真实截图 `auto-01-pixels.png`、`auto-02-code.png`，无自研跃鲸 canvas、零页面错误 |
+| A4 产物 | 连续两轮真实截图 `auto-01-pixels.png`、`auto-02-code.png`，无自研版鲸跃云澜 canvas、零页面错误 |
 | A5 手动点击保留 | 真实空白点击 `(1400,840)`；`engine:native-fused`、`trigger:null`，一轮完整播放，自动标记不参与；原有手动路径未改成合成事件 |
 | A6 输入抑制 | 点击官方输入框后 raw 全零、无 trigger、白鲸 `.72`、零错误 |
 | B1 / B2 深色与回浅 | 深色观察超过一个周期（11s）零自动绘制，官方 `.18/grayscale(1)`、白鲸 `1`；切回浅色后自动重新起表、`resumeAuto()` 正常 |
@@ -182,14 +206,14 @@
 
 | 范围 | 结果 |
 | --- | --- |
-| 桌面浅色空闲 | 皮肤 version `36`、作用域 `on`；官方 canvas computed `opacity:.9`、蓝墨滤镜、rect `[280,40,1160,860]`、backing `[1160,860]`，原始 alpha 全零；白鲸 `.72/normal`；无自研跃鲸、无舞台启动（`data-leap-engine` 为空） |
+| 桌面浅色空闲 | 皮肤 version `36`、作用域 `on`；官方 canvas computed `opacity:.9`、蓝墨滤镜、rect `[280,40,1160,860]`、backing `[1160,860]`，原始 alpha 全零；白鲸 `.72/normal`；无自研版鲸跃云澜、无舞台启动（`data-leap-engine` 为空） |
 | 官方 hover 小鱼 | `animate` 子节点 `0→1→0`，transform 由 none 到矩阵再到 none；未被融合改动 |
 | 首轮点阵（第 1 次空白点击） | 450ms raw `nonzero428,maxA25,sumA2902`；1500ms raw `nonzero78317,maxA102,sumA2663075`（alpha 会随采样帧相位浮动，验收以合理区间+raw非零+目视确认）；后台 engine `native-fused`、无自研 overlay、白鲸 `.0864`；最终截图 `docs/preview-light.png` 目视复核蓝点清楚、标题/输入可读 |
 | 首轮结束 | 官方原始 alpha 归零、无自研节点、MutationObserver `#dsh-ds-leap` 记录为空、白鲸恢复 `.72` |
 | 第二轮代码（第 2 次空白点击） | 1500ms 官方原画布切到代码字符，raw 非零（实测峰值随帧相位变化，验收范围 `80..150`）、computed `.9`、白鲸 `.0864`、无自研节点；最终截图 `docs/preview-light-code.png` 目视复核蓝墨代码鲸可辨 |
-| 第二轮结束 | 原生自行消散归零、白鲸 `.72`、两轮全程没有自研跃鲸节点增删 |
+| 第二轮结束 | 原生自行消散归零、白鲸 `.72`、两轮全程没有自研版鲸跃云澜节点增删 |
 | 输入抑制 | 点击 composer input 后650ms raw 仍 `nonzero0,maxA0`、无 overlay，无错误 |
-| 深色 | 官方 computed 恢复 `opacity:.18` / `grayscale(1)`；皮肤白鲸 `opacity1/screen`；深色点击空白官方仍按自己默认绘制、无皮肤 overlay；全程零自研跃鲸节点 |
+| 深色 | 官方 computed 恢复 `opacity:.18` / `grayscale(1)`；皮肤白鲸 `opacity1/screen`；深色点击空白官方仍按自己默认绘制、无皮肤 overlay；全程零自研版鲸跃云澜节点 |
 | 回到浅色 | 官方 `.9` 蓝墨滤镜恢复、白鲸正常、无 overlay |
 | CSS 调参 | `--dsh-ds-native-whale-opacity:.5` 与 `--dsh-ds-native-whale-filter:grayscale(1)` 即时生效；移除后回 `.9` 与原滤镜 |
 | 减少动态 | `prefers-reduced-motion:reduce`：点击800ms 后 raw全零、无 overlay、无页面错误；小鱼 animate 0 |
@@ -206,14 +230,14 @@
 - 未对官方原生播放统计帧时间；`1.2.0` 的自研帧样本不适用于官方渲染器，不能宣称原生帧率性能。未在真实 Windows Desktop 窗口、实体手机、其他浏览器、真实GPU或长期重复播放压力下复测。调参截图仅作设计依据，不替代实际视觉验收。
 - 宿主官方画布由 `data-home-whale` 属性与可见布局定位；若未来 DSH 改名、改结构或去掉画布，`findNativeHomeWhale()` 返回空，手动点击会走自研回退，自动调度只向官方画布派发事件因此不会在旧宿主伪造官方鲸，应在新宿主版本重新执行本表验收。本表记录部署标记 `36` 的手动原生融合历史证据；`1.3.0` 正式发布的定时调度与最终部署标记 `37` 的 14 项实测见顶部当前节。
 
-## 1.2.0：浅色专属跃鲸与 0.3.0-rc.5 回归
+## 1.2.0：浅色专属鲸跃云澜与 0.3.0-rc.5 回归
 
 核对日期：2026-12-24（Asia/Taipei）。插件版本：1.2.0。宿主基线：本机 DSH `0.3.0-rc.5` 安装资源（真实服务端、客户端模块与 Cordis fiber），在隔离 Web 入口由 Playwright / Chromium 加载；不等同于原生 Windows Desktop 窗口或真实 GPU 设备的实机复测。
 
 ### 兼容结论
 
 - 本次是客户端视觉与交互增强，**没有新增 DSH API、插槽、配置项或依赖**。`engines.dsh` 保持 `^0.3.0-rc.1`，`lib/index.js`、`cordis.patch.yml` 与包加载方式未改；`1.1.12` 的 `ctx.effect` 销毁清理、主题切换与弹窗门控逻辑继续保留。
-- 跃鲸只在浅色门禁内创建独立 2D canvas；深色分支、极光 / 星座 / 粒子鲸鱼着色器、玻璃主题样式与主题服务调用未被本版改写。QA 复核了深色点击不触发、播放中切深色立即取消并恢复 `opacity: 1` / `screen`，以及切回浅色无残留。
+- 鲸跃云澜只在浅色门禁内创建独立 2D canvas；深色分支、极光 / 星座 / 粒子鲸鱼着色器、玻璃主题样式与主题服务调用未被本版改写。QA 复核了深色点击不触发、播放中切深色立即取消并恢复 `opacity: 1` / `screen`，以及切回浅色无残留。
 - 部署版本标记由 `34` 更新为 `35`；`window.__dshSkinStats` 仍为只读诊断字段。新的临时 canvas 在结束、取消或宿主销毁时移除，未增加 WebGL 上下文。NPM 包版本由 `1.1.12` 升为 `1.2.0`。
 
 ### 新效果的宿主定位与触发边界
@@ -226,7 +250,7 @@
 | 动态效果偏好 | `matchMedia("(prefers-reduced-motion: reduce)")` 为真时不触发；运行中变为 reduce 也会取消 |
 | 连续点击 | 播放锁防止重入；结束后下一次点击切换形态（点阵 → 代码 → 点阵…），不累积实例 |
 | 页面变化 | 离开首页、启动新会话或 `fiber.dispose` 时取消并移除 canvas；白鲸恢复浅色 `0.72` / `normal` 或深色 `1` / `screen` |
-| 可访问性与输入 | 跃鲸 canvas 设置 `pointer-events: none`、`aria-hidden="true"`，不抢焦点、不拦截输入；原有按钮和输入框保持可用 |
+| 可访问性与输入 | 鲸跃云澜 canvas 设置 `pointer-events: none`、`aria-hidden="true"`，不抢焦点、不拦截输入；原有按钮和输入框保持可用 |
 | 资源来源 | 鲸形来自同一 bundle 的 `WHALE_SVG` 并在浏览器内栅格化；点阵与代码由本地 2D canvas 实时绘制，不加载官方视频、图集、远程字体或新增图片请求 |
 
 ### 实际执行的回归与性能样本
@@ -235,12 +259,12 @@
 
 | 范围 | 结果 |
 | --- | --- |
-| 桌面 `1440×900` 触发与抑制 | 浅色空闲无跃鲸；输入框、+ 按钮、侧栏、标题/标签、仅 hover 均不触发；第一次空白点击 `pixels`，下一轮点击 `code` |
+| 桌面 `1440×900` 触发与抑制 | 浅色空闲无鲸跃云澜；输入框、+ 按钮、侧栏、标题/标签、仅 hover 均不触发；第一次空白点击 `pixels`，下一轮点击 `code` |
 | 生命周期与白鲸让位 | 单次 5.7 秒，结束后自动移除 canvas、无实例残留；白鲸在跃起时最低约 `0.086`，结束后恢复 `opacity 0.72` / `normal`；播放中重复点击被忽略 |
 | 完整帧时间采样 | 5.8 秒收到 835 帧；平均间隔 `6.97ms`、p95 `7ms`、最大 `27.7ms`。测试机为隔离无头 Chromium（虚拟/软件图形环境），只能说明该环境短时流畅，不代表其他 GPU、其他浏览器或长期帧率 |
-| 主题切换 | 播放中切深色：`dark=true`、`leap=false`、无 canvas、`opacity 1`、`screen`；深色空白点击 600ms 仍无跃鲸；切回浅色 1.6s 后无残留并可再次播放 |
+| 主题切换 | 播放中切深色：`dark=true`、`leap=false`、无 canvas、`opacity 1`、`screen`；深色空白点击 600ms 仍无鲸跃云澜；切回浅色 1.6s 后无残留并可再次播放 |
 | 高 DPI | `1440×900`、`deviceScaleFactor=2`：backing store `2880×1800`，CSS 尺寸 `1440×900`，边缘清晰；结束后清理干净 |
-| 窄屏触屏 | `390×844`、DPR 2、`isMobile` / `hasTouch`：backing store `780×1688`，空白点击可播放、截图已复核；窄屏下跃鲸自动缩到较小尺寸，不遮挡主要交互 |
+| 窄屏触屏 | `390×844`、DPR 2、`isMobile` / `hasTouch`：backing store `780×1688`，空白点击可播放、截图已复核；窄屏下鲸跃云澜自动缩到较小尺寸，不遮挡主要交互 |
 | 减少动态效果 | `prefers-reduced-motion: reduce`：空闲、切换浅色与点击空白 700ms 后均不创建 canvas，白鲸保持 `0.72` |
 | 播放中取消 | 独立 4 项检查全部通过：播放中撤下 hero 的 `conversation.hero.brand.mark` 插槽以模拟离开首页，下一帧移除 canvas、白鲸从 `0.0864` 恢复到 `0.72` / `normal`；播放中调用 `emulateMedia({ reducedMotion: 'reduce' })` 同样立即取消并复原；取消后再次点击空白不会重启；全程 0 错误 |
 | 既有实例生命周期回归 | 通过。真实 `fiber.dispose` 前后：插件根 / canvas / 主题按钮 / 实例登记 `1 / 3 / 1 / 1 → 0 / 0 / 0 / 0`，待执行 rAF `3 → 0`，超时 / 间隔定时器均 `0`，观察者 `0`；window/document 监听 `34 → 20`（剩余 20 均宿主所有）；两个 WebGL 上下文 `isContextLost()` 为真，宿主 UI 仍可用 |
