@@ -8,7 +8,7 @@ and documentation. DeepSeek names, logos, the whale artwork, and other
 third-party brand assets remain the property of their respective owners and
 are not relicensed under the MIT License.
 
-Version `1.3.3` includes a copy of the official `home-whale` frame atlas
+Version `1.3.4` includes a copy of the official `home-whale` frame atlas
 (`breach-atlas.webp`, 192×108 pixels, 12 columns, 137 frames) and short
 code-generation phrases from the DeepSeek Harness `0.3.0-rc.5` installation
 so that the light-theme conversation overlay can reproduce the
