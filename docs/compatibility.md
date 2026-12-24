@@ -2,7 +2,52 @@
 
 本文件按核对时间从新到旧排列。每条记录写明核对对象、一手源码位置、真实宿主证据与未覆盖范围；历史记录不因新版本发布而扩大其验证范围。
 
-## 1.3.1：可配置触发、设置面板与会话事件回退鲸（2026-12-24 发布）
+## 1.3.3：官方同源点阵 / 代码叠鲸 + 默认发送 / 回复触发（2026-12-24 发布）
+
+核对日期：2026-12-24（America/Los_Angeles）。包版本与诊断 API 为 `1.3.3`，部署标记 `40`，`BUILD "20261224-0444"`，最终 `lib/client.js` SHA-256 `AE4E27606A2EDC0A7BCDE1E3D8F111B9B98F2F1F0249808C80A860F6867E8E0E`。核对环境仍是基于本机已安装 DSH `0.3.0-rc.5` 服务端、客户端 bundle 与真实 Cordis fiber / `uiSession` 的隔离 Web profile，测试 staging 指向同哈希的 `lib/client.js`，由 Playwright 驱动 Chrome 无头。**隔离 Web 证据不等同于原生 Windows Desktop 窗口、真实 GPU 帧时间或真实模型对话端到端。**
+
+### 目标与保留项
+
+- 用户确认保留 `1.3.0` 的浅色空白新会话首页：官方 `canvas[data-home-whale]` 原生鲸鱼、自动约 9s 空闲间隔重播与标题空白手动点击，均未换成自画版本。
+- 用户要求恢复并默认启用会话页叠鲸：真实发送后、当前回复结束后均出现与首页相同的点阵 / 代码两阶段画面，并保留预览、设置面板与可配置周期。`1.3.1` 是旧自研回退且默认关，不是本版；`1.3.2` 是临时仅首页修正，也不是本版。旧记录保留在下方，仅代表历史。
+- 其他保护不变：仅浅色、系统允许动态；输入框与按钮仍可交互，深色、减少动态、模态遮罩、隐藏页、离开首页 / 会话或卸载时取消待播与在播。未加入鱼群、第二条官方首页组件、网络素材或模型调用。
+
+### 实现与边界
+
+- **官方同源图集，不是官方首页节点。** `OFFICIAL_ATLAS` 为官方 `PixelWhale` 的 `breach-atlas.webp`，192×108、12 列、137 帧；`OFFICIAL_ARTWORK` 包含 `frameRate:24`、`fontSize:7`、`activeOpacity:.65` 及从官方渲染器提取的短代码短语。二者随 `lib/client.js` 本地打包；来源、权利归属与非 MIT 范围见 [NOTICE.md](../NOTICE.md)。宿主原生首页画布继续由宿主管理，皮肤不替换、不重绘。
+- **会话层。** `launchOfficial(source)` 创建 `canvas#dsh-ds-official-whale-overlay`（`aria-hidden="true"`、`pointer-events:none`、绝对铺满背景、`z-index:3`），挂到皮肤 `#dsh-ds-bg`，不插入消息文字或输入区。`data-leap-engine="official-overlay"`、`data-leap-trigger`、`data-leap-surface="conversation"` 用于诊断。CSS 默认 `opacity:.42`、`grayscale(1) brightness(.50) sepia(1) saturate(6) hue-rotate(185deg)` 与蓝墨投影，可通过 `--dsh-ds-overlay-whale-opacity` / `--dsh-ds-overlay-whale-filter` 调参；透明度与着色是为浅色会话可读性做的皮肤取舍，不是官方首页 computed style 的逐值复制。
+- **两阶段与清理。** `paintOfficial(progress, now)` 限至 24fps：前段逐帧遍历图集 alpha / 半径画点阵弧点；后段用 `officialCode` 字符蒙版及官方短语绘制代码鲸，再按 `progress` 淡出。真实播放约 `5.7s`，结束时 `cancelAnimationFrame`、清像素、移除 canvas、复位 `active` / 引擎；首页路径不创建该 canvas。开始前 `officialAtlasPixels()` 确保内嵌图集解码可用，无需下载网络帧。
+- **触发与配置。** `DEFAULT_CONFIG` 恢复 `onSend:true`、`onReplyComplete:true`、`homeAuto:true`，并保留 `intervalMs:9000`、`firstDelayMs:1800`、`sendDelayMs:650`、`replyDelayMs:700`；数值夹限与非法值回退沿用。设置按钮、一个 `role="dialog"` 面板、三个 checkbox、两个数字输入、预览与恢复默认保持；UI/API 修改立即写独立 `localStorage` 键并可在整页重载回填。`trigger("preview")` 与真实事件共用同一官方叠层路径。
+- **宿主事件桥。** 继续订阅 `uiSession` 当前真实 `Session` 的公开快照（实际绑定 `notifier.onHostSessionSnapshot`），仅投影 `sessionId / running / pendingSubmissions.length / lastEvent`；不调用发送服务、不读取 / 保存正文。新 pending 或空闲直接进入 running 发出 `send`；`running:true→false`（含完成 / 停止 / 失败的统一结束信号）发出 `reply`。发送与回复分别默认约 `650ms`、`700ms` 延迟；在播时新事件只占一个待播槽，回复优先，当前轮自然结束后续播。切会话 / 初次绑定只建基线。宿主以后更改 Session / notifier 内部结构可能使桥不可用，不会伪造触发。
+- **门禁与资源。** 会话叠层与预览要求浅色、动态允许、无模态、在会话界面且图集可用；首页原生舞台要求官方画布可见且首页空白无草稿。深色 / reduce / 模态 / 隐藏 / 离开即清待播与在播；媒体查询 `120ms` 对账只读比较、不绘制，随客户端生命周期运行并在卸载清理。空闲无会话叠层 rAF / canvas；真实绘制期间一条 rAF，至多 24fps。`getState()` 仍提供 `engine / trigger / activeSource / queuedSource / playbackSurface / config / host`，另报告 `officialAtlasReady` 与 `activeEngine`；API `version:"1.3.3"`。`engines.dsh`、`lib/index.js`、`cordis.patch.yml`、依赖清单无改动。
+
+### 37 / 37 项最终隔离验收：全部通过
+
+最终候选同步到 staging（源 / staging SHA-256 一致），在真实隔离宿主上以 Node 执行 `official-whale-qa.cjs`，**报告 `passed:37, failed:0, total:37, errors:[]`**，进程退出码 0，报告时间 `2026-12-24T12:48:25.334Z`。结果文件 `evidence/official133-qa-report.json`、原始日志 `evidence/official133-final-qa-console.log`，均位于工作区外 `C:\Users\Klein\Desktop\Purge test\dsh-official-skin-ops-20261223-2309`。截图 `evidence/official133-home-native.png`、`official133-conversation-dots.png`、`official133-conversation-code.png`、`official133-reply-dots.png`、`official133-reply-code.png`、`official133-panel-light.png`、`official133-mobile-dots.png` 等。
+
+| 检查组 | 实测证据 |
+| --- | --- |
+| 默认值 / 设置面板 | API `1.3.3`、`officialAtlasReady:true`；首页、发送、回复默认均开；`intervalMs:9000`、`firstDelayMs:1800`、`sendDelayMs:650`、`replyDelayMs:700`。单个面板和按钮、文案说明首页与对话共用官方美术且不请求模型，3 个 checkbox 全勾，数字输入显示 9 / 1.8，无横向溢出 |
+| 交互 / 持久化 / 边界 | 改两个事件开关、空闲间隔 12s、首轮 2.5s 即时生效并保存；整页 reload 回填；恢复默认三项全开；非法布尔回退；间隔夹到 5s / 120s，首轮夹到 60s，延迟夹到 0 / 5000ms |
+| 首页原生保留 | 浅色首页 `engine:"native-fused"`、`overlay:false`；实际一轮 `5652ms`，配置间隔 5s 时下一轮空档 `5010ms`；深色取消、reduce 停播、normal 恢复 |
+| 会话桥 / 预览 | 真实 `Session` 已接线、默认空闲、listener found；点击预览按钮 `trigger:"preview"`、`activeSource:"preview"`、`engine:"official-overlay"`、背景父节点 `dsh-ds-bg`、非旧自研；`pointer-events:none`、`aria-hidden`、`z-index:3`、`opacity:.42`；一轮预览 `5763ms` 后归零并清理 |
+| 点阵 / 代码像素 | `1440×900` canvas backing 同尺寸；点阵阶段 `nonzero27587 / maxA102 / meanAlpha41.44`，代码阶段 `nonzero74536 / maxA115 / meanAlpha26.87`；无旧自研 `#dsh-ds-leap` / 自研 canvas；截图显示图集鲸形由点阵切换成蓝灰字符 |
+| 发送 / 回复 / 排队 | 测试侧向真实 Session 监听器合成**只读**快照，不提交提示词。新 pending → `send` + `official-overlay`，发送阶段像素 `nonzero12439`；随后 running 去重；发送在播时合成回复结束 → `queuedSource:"reply"` 单槽；发送自然结束后 `reply` 接续（`queued:null`），回复点阵 `nonzero32402`、代码 `nonzero74220`，最后回空闲并清 canvas。空闲直接 running 的只读兜底也能触发 send |
+| 独立开关 / 防护 | 仅回复开可触发 reply；仅发送开可触发 send；切深色立即取消并拒绝重播；reduce 取消并拒绝重播；可见模态遮罩取消在播 canvas |
+| 清理 / 错误 | reload 后唯一面板 / 按钮、无残留叠层、默认配置回归；全程 `pageerror` 与插件 console error 为 0 |
+| 响应式 / DPR2 | 移动 `390×844` + dpr2：canvas backing `780×1688`、CSS `390×844`、点阵 `nonzero49729`、`opacity:.42`、按钮不溢出 |
+
+**真实时钟补充证据：** `official-whale-timing.cjs` 不截图阻塞播放、只读状态与临时像素，事件 `send` 后在默认延迟附近激活，发送口径一轮约 `5.708s`；回复在发送结束后自然衔接，回复口径约 `5.724s`，随后回空闲。见 `evidence/official133-timing.log`。本证据仍用只读合成快照，不等同于真实模型生成或真实用户界面录制。
+
+### 未覆盖与注意
+
+- 本版自动化证明当前隔离宿主下内嵌官方图集可见、两阶段切换、触发、排期与清理；没有独立人工美术评审、真实 GPU 帧时间基准或长期播放稳定性保证。截图取自隔离无头 Chromium，用户实际 Windows Desktop 的 GPU、缩放与字体可能略有差异。
+- 会话验收是合成 Session 状态；没有向模型发出提示词或消耗额度。真实发送 / 回复请按 README 在浅色对话页实际观察。恢复的只是首页保留的既有行为，未对正在使用的用户窗口做强制刷新。
+- 内嵌图集与短语来自第三方官方安装资源，许可与再分发边界见 NOTICE；插件 MIT 不覆盖鲸鱼美术 / 品牌。`README.md` 的示例账号、历史市场记录与旧版本记录不属于 `1.3.3` 的当前验证范围。
+
+## 1.3.1：可配置触发、设置面板与会话事件回退鲸（2026-12-24 发布，已撤回）
+
+> **历史记录。** 本版会话叠鲸为旧自研回退且默认关，已由 `1.3.3` 取代；不要把下文的 38 项、默认关、回退画布或部署标记 38 当作当前状态。
 
 核对日期：2026-12-24（America/Los_Angeles）。包版本 `1.3.1`，诊断 API `version: "1.3.1"`，部署标记 `38`，收尾 `BUILD 20261224-0346`。环境沿用 `1.3.0` 的真实隔离宿主：本机 DSH `0.3.0-rc.5` 安装资源的服务端、客户端 bundle 与 Cordis fiber 在隔离 Web 入口运行，由 Playwright 驱动 Chromium 无头；staging 使用本仓库最终 `lib/client.js`（SHA-256 `BCDF6AE6B6FBBD9DCE8490FFEFC7AF03CB67A60B2C83EE990099CF92D96EC382`）。**这是隔离 Web 证据，不等同于原生 Windows Desktop 窗口、实体设备、真实 GPU 帧时间，或真实模型对话端到端。**
 
