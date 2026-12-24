@@ -24,12 +24,13 @@
 
 - `node --check lib/client.js` 与验收脚本通过；仓库 `lib/client.js` 与 staging 副本 SHA-256 一致：`E6F78E391C8782BB831B7E838E366CE853D21823C5BAC451BE433B7EA17BD24E`。
 - 基于本机 DSH `0.3.0-rc.5` 的隔离 Web 宿主（真实服务端、客户端 bundle 与 Cordis fiber，Playwright 驱动 Chromium）运行 `settings-save-qa.cjs`：**22 / 22 项通过，0 页面错误，0 运行时错误**；报告 `evidence/settings-save-qa/report.json` 位于工作区外 ops 目录，运行时间 `2026-12-24T13:58:23.307Z`–`2026-12-24T13:58:32.202Z`。
-- 覆盖：默认值与三个开关；草稿修改不提前生效也不落盘；脏状态明确提示；关闭放弃；保存后配置与存储一致并显示已保存；整页重载回填；恢复默认需保存；空值、越界、单字段与双字段非法均保持旧配置并标红；修正错误后成功保存；Enter 保存；`430×840` 窄屏下无横向溢出且保存按钮可见可用；保存后状态行对周期 / 发送 / 回复状态的描述与实际配置一致。
+- 覆盖：默认值与三个开关；草稿修改不提前生效也不落盘；脏状态明确提示；关闭放弃；保存后配置与存储一致并显示已保存；整页重载回填；恢复默认需保存；越界（间隔 `1s`、首轮 `999s`）、单字段与双字段非法均保持旧配置并标红；修正错误后成功保存；Enter 保存；`430×840` 窄屏下无横向溢出且保存按钮可见可用；保存后状态行对周期 / 发送 / 回复状态的描述与实际配置一致。空值与非有限数也由同一保存校验拒绝，这是实现行为，未另列为专项自动化样本。
 - `1.3.3` 的 **37 / 37 项**官方同源叠鲸与全部触发验收是历史证据；该旧脚本部分断言即时生效，不代表 `1.3.4` 的草稿保存契约，本轮未将历史通过数计作 `1.3.4` 的测试。本次为隔离合成配置与宿主验证，不等同于真实模型对话端到端或原生 Windows Desktop 手工全流程；通知/操作后需刷新或重启加载新客户端。
 
 ### 发布状态
 
-- 本版通过 GitHub Release `v1.3.4` 的发布事件触发 Trusted Publishing（OIDC）工作流发布到 npm，GitHub Release 同步附带预构建包、完整兼容性记录与校验和；公开可用性与来源验证结果见本仓库主分支的发布记录。
+- **已正式发布（2026-12-24）。** GitHub Release [`v1.3.4`](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.3.4) 于 `2026-12-24T14:05:51Z` 发布，附带预构建 `.tgz`、源码 `.zip`、完整兼容性记录与校验和。npm 于 `2026-12-24T14:08:53.162Z` 完成 `1.3.4` 的 `latest` 分发，由 GitHub Actions Trusted Publishing（OIDC）工作流 [run 51600943700](https://github.com/kleinklein0824/dsh-official-skin/actions/runs/51600943700) 的 `Publish` 步骤成功发布，带 Sigstore provenance / SLSA attestation。发布后 **30 / 30 项公开核验通过**：registry tarball 的 SHA-512 / SHA-1 与元数据一致，证明绑定该 tarball，公开 GitHub 四附件可下载且摘要匹配，npm 包 `lib/client.js` 与经过本轮验收的源码哈希一致（`E6F78E391C8782BB831B7E838E366CE853D21823C5BAC451BE433B7EA17BD24E`）。Linux CI 重新打包会归一化 `cordis.patch.yml` 与 `lib/index.js` 的换行符，因此 npm 与 Release 本地打包的 gzip 字节不同；逐文件解包为 17 项、15 项字节完全相同、上述 2 项仅换行不同，客户端与全部实质内容一致。公开核验报告保存在本轮工作区外发布证据目录 `release-v1.3.4/public-verification.json`。
+- **发布标识。** npm 包 `dsh-official-skin` 的 `1.3.4` tarball SHA-256 `980bb6c800111dc849242feb2a74c1568307294a8d139d280716c7a6cc5e104b`（3333391 bytes）；GitHub 预构建 `.tgz` SHA-256 `89abd4e961b96d526102874d533aa36c480a262fe53ff122f8113b8d4ab4415e`（3333447 bytes）。本机桌面 profile 为指向源码的 `link:` 安装，已确认解析到同一 `1.3.4` 客户端哈希；已有窗口需刷新 / 重启才加载新客户端。
 
 ## [1.3.3] - 2026-12-24
 

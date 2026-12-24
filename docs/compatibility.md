@@ -32,7 +32,7 @@
 | 保存后持久化与反馈 | 点保存后存储与运行配置同步为所选值（自动化最终配置 `intervalMs:7000, firstDelayMs:1500, homeAuto:true, onSend:true, onReplyComplete:true`），状态绿色显示“已保存并生效”，并正确描述当前周期 / 发送 / 回复；回填规范化显示值 |
 | 整页重载 | reload 后仍为已保存的配置，重新打开面板回填数值且无脏标记 / 校验错误，存储值保持 |
 | 恢复默认 | 点击“恢复默认”只把草稿填回默认并提示尚未保存；运行配置和存储保持此前非默认值；再保存后才恢复默认 |
-| 非法与多错误 | 空值 / 越界等非法数字被阻止保存，输入框标红并给出范围，旧配置与存储保持不变；出现两个错误可同时标记，修正其中一个保留另一个提示，全部纠正后才允许成功保存 |
+| 非法与多错误 | 越界数字（间隔 `1s`、首轮 `999s`）被阻止保存，两字段同时标红并给出范围，旧配置与存储保持不变；修正间隔为 `13s` 后再次保存，仍拦截 `999s` 且只标红首轮字段；全部纠正后才允许成功保存。空值与有限性也由同一 `saveDraft()` 校验拒绝（`Number("")` / 非有限数不能通过范围检查），但专项自动化输入样本为上述越界值，不将空值列为已单独实测。 |
 | 键盘与反馈恢复 | 数字输入合法时按 Enter 提交成功并显示已保存；继续编辑会清除已保存 / 错误提示进入新草稿状态；再次保存成功后恢复绿色确认 |
 | 窄屏 | `430×840` 下卡片、三项开关、两个数字框与底部 Preview / Reset / Save 全部在视口内，无横向溢出，保存仍可操作并生效 |
 
@@ -41,6 +41,13 @@
 - 本轮的 22 项证据针对设置保存专项；未重新跑完整首页原生舞台、发送 / 回复动画像素和移动触摸的全量旧回归。保留它们来自 `1.3.3` 的 37 / 37 历史证据，但不声称为 `1.3.4` 全量重跑。保存回调在独立隔离宿主真实点击与键盘输入，不消耗真实模型、不发提示词。
 - 未做原生 Windows Desktop 窗口手工全流程、真实 GPU 帧时间或长期稳定性基准。桌面上的旧页面要刷新 / 重启才注入新客户端；已保存的设置存于本机浏览器，不随代码同步迁移，不清空用户配置。
 - 官方鲸鱼图集与品牌素材的许可边界未变，见 [NOTICE.md](../NOTICE.md)；下方 `1.3.3` 记录中的“立即生效 / 实时写存储”是当时契约，已被本版的显式保存取代。
+
+### 正式发布与 30 / 30 项公开分发核验（2026-12-24）
+
+- **GitHub Release 已发布**：`v1.3.4` tag 指向提交 `c04a0150536c24b0ab3075406a756b9fed44b222`；[Release v1.3.4](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.3.4)（id `496193440`）于 `2026-12-24T14:05:51Z` 发布，`draft:false`、`prerelease:false`，四个公开附件为 `.tgz`、`.zip`、`COMPATIBILITY-1.3.4.md` 与 `SHA256SUMS-2026-12-24.txt`。公开下载实得字节数与 Release digest 及本地 SHA-256 全部一致：`.tgz` `89abd4e961b96d526102874d533aa36c480a262fe53ff122f8113b8d4ab4415e`（3333447 bytes）、`.zip` `b58d83e22b0b65b6d26200527dd68e97919e218f5aa6489c29b52d545183c33f`（3334897 bytes）、兼容性附件 `45394184ae2f386367d00cd22aefc64168705ffb936db68784f5dbd5937fa4a8`（70370 bytes）、校验和附件摘要 `f6a7b5b8acc64cbecb5169d380ff0f4f7ac30436529faeb65760c38216c5936e`。校验和附件列出前三项，逐项计算均匹配。
+- **npm 已由 Trusted Publishing 发布**：`npm view` 与直接 registry 查询的 `dist-tags.latest` 为 `1.3.4`，`_npmUser.name:"GitHub Actions"`、`trustedPublisher.id:"github"`、有 `oidcConfigId`；`gitHead` 等于上述提交，npm `time["1.3.4"]` 为 `2026-12-24T14:08:53.162Z`。GitHub Actions 工作流 [run 51600943700](https://github.com/kleinklein0824/dsh-official-skin/actions/runs/51600943700) 的 `publish` job `159489264925` 及其 Checkout / 版本匹配 / `Publish` 步骤均为 `success`，运行日志确认 `npm publish --access public --provenance`、17 files、3.3 MB、provenance 已写入透明日志。registry tarball 为 3333391 bytes，SHA-256 `980bb6c800111dc849242feb2a74c1568307294a8d139d280716c7a6cc5e104b`，实测 SHA-512/SHA-1、`dist.integrity`、`dist.shasum` 相符；npm Sigstore attestations 的 publish 与 SLSA v1 两份 bundle 均有签名，subject 的 SHA-512 绑定下载的 registry tarball；SLSA 记录本仓库 `refs/tags/v1.3.4` 与 `.github/workflows/publish-npm.yml`。
+- **包内容与源码等价**：公开 npm tarball 内 `package/lib/client.js` SHA-256 正是本轮验收的 `e6f78e391c8782bb831b7e838e366ce853d21823c5bac451be433b7ea17bd24e`；包内 README / CHANGELOG / NOTICE / 兼容性与发布 tag 文件一致。Linux CI 的 npm 打包与 Windows 本地 `npm pack` 的 gzip 字节不同：逐文件解包 17 项，15 项字节完全相同，`package/cordis.patch.yml` 与 `package/lib/index.js` 仅 CRLF→LF，实质内容无差异；这是已知平台打包差异，不将 GitHub `.tgz` 与 registry `.tgz` 声称为逐字节相同。
+- **证据与桌面状态**：`verify-public-1.3.4.cjs` 在 `2026-12-24T14:11:40.624Z` 完成，**30 / 30 项通过、退出码 0**；报告位于工作区外 `ops/release-v1.3.4/public-verification.json`，包含 registry / npm attestations / SLSA / GitHub 下载与逐文件比较结果。本机 `C:\Users\Klein\.dsh\profiles\desktop` 的 `dsh-official-skin` 依赖为指向仓库的 `link:`，其 `node_modules\dsh-official-skin\package.json` 已解析为 `1.3.4`，`lib\client.js` 哈希等于上列验收源码；已有运行窗口仍须刷新 / 重启才会重新加载客户端，公开分发核验不等于原生窗口手工全流程。
 
 ## 1.3.3：官方同源点阵 / 代码叠鲸 + 默认发送 / 回复触发（2026-12-24 发布）
 
