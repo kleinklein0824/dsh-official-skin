@@ -2,6 +2,77 @@
 
 本文件按核对时间从新到旧排列。每条记录写明核对对象、一手源码位置、真实宿主证据与未覆盖范围；历史记录不因新版本发布而扩大其验证范围。
 
+## 1.3.0：浅色原生官方鲸鱼融合 + 自动重播（2026-12-24 发布）
+
+核对日期：2026-12-24。包版本 `1.3.0`，部署标记 `37`，`BUILD 20261224-0252`。环境：本机 DSH `0.3.0-rc.5` 安装资源在隔离 Web 宿主中真实运行（服务端、客户端 bundle 与 Cordis fiber），Playwright 驱动 Chrome 无头；隔离 profile 的 `node_modules/dsh-official-skin` 为测试 staging 副本。**不等同于原生 Windows Desktop 窗口、实体设备或真实 GPU 帧时间测试。**
+
+### 决策与边界
+
+- 在 `1.2.0` 皮肤基础上作答「把 dsh-official-skin 自身与真正的官网动效融合」。比较后发现宿主已提供 `canvas[data-home-whale]`（`data-home-whale` 属性、`aria-hidden="true"`、默认 backing `1160×860` on 1440×900，原生由宿主自己绘制并交替形态）。决定**原生优先、自研只作回退**，因为重画或叠第二条鲸会违背“真正官方动画”并造成双重运动。
+- 皮肤把官方 canvas 当作真实原生动效舞台，仅在浅色、插件启用且合法空白点击后让皮肤自己的白鲸让位。它不 preventDefault / stopPropagation，不替换官方事件处理，不复制官方位图，不读取/修改宿主文件来改变动画内容。
+- 原生路径只写 CSS 渲染样式和皮肤 `.dsh-ds-whale` 的 `style.opacity`，帧循环只读当前时间；不创建自研 canvas，不改变官方原有尺寸、交替逻辑、绘制内容或 DOM。缺原生时仍走旧自研路径，两条互斥。
+- 样式选择器：`html[data-dsh-ds-native-leap="on"] body:not([data-ds-dark-theme]) canvas[data-home-whale]`，默认 `opacity:var(--dsh-ds-native-whale-opacity,.90)`、`filter:var(--dsh-ds-native-whale-filter,grayscale(1) brightness(.50) sepia(1) saturate(6) hue-rotate(185deg) drop-shadow(0 0 .38px rgba(2,36,82,.95)))`。后者是为极细代码字与点阵对比做的渲染强化，不是官方默认肤色。CSS 变量可实时覆盖，卸载清 `data-dsh-ds-native-leap`。
+- 白鲸让位沿用 `1.2.0`：`envelope=smooth01(clamp01(p/.16))*(1-smooth01(clamp01((p-.80)/.20)))`，`resting=state.dark?1:.72`，`opacity=resting*(1-.88*envelope)`，`DURATION=5700`。原生在播时约 `0.0864`，到结束回 `.72`；深色、离开首页、reduce、dispose 即取消并复原。统计与测试证实原生路径零临时 canvas、零自研跃鲸节点、空闲零新增 rAF。
+- `engines.dsh` 保持 `^0.3.0-rc.1`，`lib/index.js`、`cordis.patch.yml`、依赖与宿主 API 调用未新增。唯一运行时改动在客户端样式与 `startLeapWhale()`。
+
+### 新增：空闲自动重播（部署标记 37）
+
+- 自动调度只对**浅色空白新会话首页 + 可见的官方 `canvas[data-home-whale]`**生效：`armAuto(1800)` 后首次起表，`autoTick()` 在 `!dark && !reduce && visibleState!=='hidden' && !active && !pending && !stageActive && onHomeSurface() && 有官方画布` 时调用 `triggerNative('auto')`，再按 `AUTO_INTERVAL=9000ms` 续一条 `setTimeout`。每轮由官方自己持续约 `5.5～5.7s`，皮肤不重画也不产生自研跃鲸节点。
+- 自动路径在诊断属性记 `data-leap-engine="native-fused"`、`data-leap-trigger="auto"`，向官方画布 `dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:window,button:0,detail:1}))`，复用官方 React 监听开始播放；手动空白路径仍直接由浏览器原生事件交给官方，**不写 `data-leap-trigger`、不派发合成事件**。两条路径都经过原有白鲸让位与蓝墨着色，不创建第二个跃鲸舞台。事件失败则停止舞台清 trigger，不产生未捕获错误。
+- 自动不作用于旧版缺官方画布的宿主；那里只有手动点击才走 `skin-fallback`。输入框有未发送草稿（`element.value`）或标签页隐藏时自动顺延，清空 / 回到前台下一个 tick 恢复；`prefers-reduced-motion` 在播放中变更会立即停舞台、恢复白鲸并清 timer；深色 / 离开首页 / 卸载清 timer 或让位。`cancel()` 不永久停止自动，`dispose()` 移除 media 监听并注销；切深色时 `cancel()`；切回浅色或允许动态调用 `resumeAuto()` 重新起表。发送消息或回复完成不会在会话页触发，因为官方舞台只存在于新会话首页。
+- **官方并没有“多条小鱼一起游”**：核对 `dsh-v0.3.0-rc.5` 及可取历史（共检索 52 个 GitHub release / 53 个 tag，包含 v0.1.0-rc.7、v0.1.2-alpha.1、v0.1.5-alpha.1、v0.2.2-alpha.2、v0.2.3-alpha.1 等关键快照）后，`home-whale` 只有一块 `PixelWhale`，点阵 / 代码是同一条鲸的两个形态；`FishLogo` 是标题旁单枚悬停会动的鱼标，运行指示为单枚 `WhaleTail`。没有鱼群背景动画。README 只声明实际存在并经过验证的官方大鲸，不把单枚鱼标或忙碌指示说成鱼群。
+
+### 自动调度隔离验收：14 项全部通过
+
+`node --check lib/client.js`、`node --check lib/index.js`、`node --check tools/auto-whale-qa.cjs` 通过；在 staging 使用真实隔离宿主、真实 `canvas[data-home-whale]`、真实主题切换按钮、Playwright / Chrome 无头运行 `auto-whale-qa.cjs`，结果 `total:14, failed:0`，全程 0 页面错误。产物位于工作区外 `dsh-official-skin-ops-20261223-2309/evidence/auto-whale-qa/auto-whale-results.json`、截图 `auto-01-pixels.png` / `auto-02-code.png`、`evidence/auto-whale-qa.log`。
+
+| 检查 | 实测结果 |
+| --- | --- |
+| A1 浅色空闲自动起播 | 页面就绪后无需点击，约 `1.8s`（页面 perf 约 `3.20s`）首次启动；诊断 `trigger:auto / engine:native-fused`；自研跃鲸节点不存在，零错误 |
+| A2 周期 | 实测四轮起播时间，间隔 `8871 / 9109 / 8963ms`，与 9000ms 起表目标一致，允许浏览器主线程抖动 |
+| A3 成形 / 消散 / 白鲸 | 四轮分别 `5517 / 5635 / 5617 / 5650ms`（正负采样帧容差）；峰值 raw 非零 `103520～112184`、`maxAlpha 115～131`；白鲸最低 `.0864`，结束 `raw=0`、`.72`；点阵 / 代码由官方交替 |
+| A4 产物 | 连续两轮真实截图 `auto-01-pixels.png`、`auto-02-code.png`，无自研跃鲸 canvas、零页面错误 |
+| A5 手动点击保留 | 真实空白点击 `(1400,840)`；`engine:native-fused`、`trigger:null`，一轮完整播放，自动标记不参与；原有手动路径未改成合成事件 |
+| A6 输入抑制 | 点击官方输入框后 raw 全零、无 trigger、白鲸 `.72`、零错误 |
+| B1 / B2 深色与回浅 | 深色观察超过一个周期（11s）零自动绘制，官方 `.18/grayscale(1)`、白鲸 `1`；切回浅色后自动重新起表、`resumeAuto()` 正常 |
+| C1 / C2 / C3 减少动态 | reduce 时观察超过一个周期零绘制 / 零起表；允许动态后自动起表；播放中变 reduce 立即恢复白鲸 `.72`，之后不再触发 |
+| D1 / D2 草稿互操作 | 焦点输入框写入“尚未发送的草稿”后，自动延续不触发；清空草稿下一个正常 tick 恢复自动播放，未调用发送接口 |
+| E1 后台标签页 | `visibilityState=hidden` 时超过一个周期零自动绘制；切回 visible 触发 `visibilitychange` 后自动恢复 |
+
+**边界**：本轮自动化覆盖隔离桌面 `1440×900` 的调度和官方兼容行为，未重做旧表里的移动触屏、缺原生回退、原生播放中 dispose 等项目；这些证据来自上一迭代 `36`（当时还是手动点击），代码只新增调度器等改动，原有测试资产保留。未对自动连播做 GPU 帧时间或长时间稳定性测量；普通 web 主线程 `setTimeout` 在页面节流、休眠或系统动画关闭时可能不按 9s 精确触发，这是有意让位给页面前后台与减少动态门控。实际使用仍建议系统开启 Windows「设置→辅助功能→视觉效果→动画效果」。
+
+### 上一迭代（部署标记 36）的 21 项原生融合验收：保留的历史证据
+
+以下为自动重播加入前，对手动原生融合、回退、移动与卸载的实测记录；旧记录中的“未发布”“空闲零 timer”等状态描述属于该次迭代，发布事实以顶部当前节为准。
+
+运行 `node --check lib/client.js`、`node --check lib/index.js` 与验收脚本语法检查，然后以真实页面点击/悬停/主题按钮驱动隔离 rc.5 宿主。结果 `total:21, failed:0`，全部场景 `zero pageerror/console error`。脚本与证据在本工作区外 `C:\Users\Klein\Desktop\Purge test\dsh-official-skin-ops-20261223-2309\evidence\fusion-qa\fusion-results.json`、截图 `fusion-pixels.png` / `fusion-code.png` / `fusion-mobile-pixels.png` / `fusion-fallback-pixels.png` / `fusion-fallback-code.png`。
+
+| 范围 | 结果 |
+| --- | --- |
+| 桌面浅色空闲 | 皮肤 version `36`、作用域 `on`；官方 canvas computed `opacity:.9`、蓝墨滤镜、rect `[280,40,1160,860]`、backing `[1160,860]`，原始 alpha 全零；白鲸 `.72/normal`；无自研跃鲸、无舞台启动（`data-leap-engine` 为空） |
+| 官方 hover 小鱼 | `animate` 子节点 `0→1→0`，transform 由 none 到矩阵再到 none；未被融合改动 |
+| 首轮点阵（第 1 次空白点击） | 450ms raw `nonzero428,maxA25,sumA2902`；1500ms raw `nonzero78317,maxA102,sumA2663075`（alpha 会随采样帧相位浮动，验收以合理区间+raw非零+目视确认）；后台 engine `native-fused`、无自研 overlay、白鲸 `.0864`；最终截图 `docs/preview-light.png` 目视复核蓝点清楚、标题/输入可读 |
+| 首轮结束 | 官方原始 alpha 归零、无自研节点、MutationObserver `#dsh-ds-leap` 记录为空、白鲸恢复 `.72` |
+| 第二轮代码（第 2 次空白点击） | 1500ms 官方原画布切到代码字符，raw 非零（实测峰值随帧相位变化，验收范围 `80..150`）、computed `.9`、白鲸 `.0864`、无自研节点；最终截图 `docs/preview-light-code.png` 目视复核蓝墨代码鲸可辨 |
+| 第二轮结束 | 原生自行消散归零、白鲸 `.72`、两轮全程没有自研跃鲸节点增删 |
+| 输入抑制 | 点击 composer input 后650ms raw 仍 `nonzero0,maxA0`、无 overlay，无错误 |
+| 深色 | 官方 computed 恢复 `opacity:.18` / `grayscale(1)`；皮肤白鲸 `opacity1/screen`；深色点击空白官方仍按自己默认绘制、无皮肤 overlay；全程零自研跃鲸节点 |
+| 回到浅色 | 官方 `.9` 蓝墨滤镜恢复、白鲸正常、无 overlay |
+| CSS 调参 | `--dsh-ds-native-whale-opacity:.5` 与 `--dsh-ds-native-whale-filter:grayscale(1)` 即时生效；移除后回 `.9` 与原滤镜 |
+| 减少动态 | `prefers-reduced-motion:reduce`：点击800ms 后 raw全零、无 overlay、无页面错误；小鱼 animate 0 |
+| 缺原生回退 | 仅临时从页面 DOM 移除官方 canvas：自研 `skin-fallback` 首轮 `pixels`、backing `1440×900`、白鲸 `.0864`；结束干净移除回 `.72`；第二轮 `code`；两轮结束清理完成，Observer 恰 `added/removed` 两对，零错误。测试不改宿主源码/磁盘官方模块 |
+| 空闲卸载 | `window.__dshDsDispose()` 后根节点/作用域/实例 `/leap` 归零，官方样式恢复 `.18/grayscale(1)`，零错误 |
+| 移动触屏仿真 | `390×844@2x,isMobile,hasTouch`：官方 canvas rect `[0,40,390,804]`、backing `[780,1608]`，空白 `(350,784)` 点击1500ms 后 raw `nonzero125083,maxA102,sumA4800395`，computed `.9`、白鲸 `.0864`、无 overlay、零错误；已目视复核 `docs/preview-light-mobile.png` |
+| 播放中离开首页 | 临时隐藏官方 hero `brand.mark` 的首个子元素令 `onHomeSurface()` 不再成立：1100ms 白鲸 `.0864`、raw非零；350ms 后白鲸 `.72`、无 overlay，原生仍继续自我播放后 raw归零，零错误 |
+| 播放中切深色再切回 | 1000ms 舞台在播白鲸 `.0864`；切深色350ms 后白鲸 `1/screen`、官方 `.18/grayscale(1)`、无 overlay；切回浅色550ms 后白鲸 `.72`、官方 `.9`、无 overlay，零错误 |
+| 播放中卸载 | 900ms 舞台在播白鲸 `.0869`；dispose 后皮肤/作用域/实例归零，官方保持 `.18/grayscale(1)` 并在其自身节奏下继续绘制后归零，皮肤不再写入，零错误 |
+
+### 目视记录与未覆盖
+
+- 实际检查了最终桌面点阵、代码、移动截图与回退截图。最终蓝墨滤镜是在隔离真实官方 canvas 上对比多个候选后选定（`ops/tools/fusion-tune.cjs` 与 `evidence/fusion-tune/`）；最初只调 `.9` 时原生点阵虽在但过淡、代码几乎难读，最终加投影与饱和度后清晰许多；常驻白鲸必须同步让位，否则最先的版本里其大块白点会盖过官方蓝鲸。
+- 未对官方原生播放统计帧时间；`1.2.0` 的自研帧样本不适用于官方渲染器，不能宣称原生帧率性能。未在真实 Windows Desktop 窗口、实体手机、其他浏览器、真实GPU或长期重复播放压力下复测。调参截图仅作设计依据，不替代实际视觉验收。
+- 宿主官方画布由 `data-home-whale` 属性与可见布局定位；若未来 DSH 改名、改结构或去掉画布，`findNativeHomeWhale()` 返回空，手动点击会走自研回退，自动调度只向官方画布派发事件因此不会在旧宿主伪造官方鲸，应在新宿主版本重新执行本表验收。本表记录部署标记 `36` 的手动原生融合历史证据；`1.3.0` 正式发布的定时调度与最终部署标记 `37` 的 14 项实测见顶部当前节。
+
 ## 1.2.0：浅色专属跃鲸与 0.3.0-rc.5 回归
 
 核对日期：2026-12-24（Asia/Taipei）。插件版本：1.2.0。宿主基线：本机 DSH `0.3.0-rc.5` 安装资源（真实服务端、客户端模块与 Cordis fiber），在隔离 Web 入口由 Playwright / Chromium 加载；不等同于原生 Windows Desktop 窗口或真实 GPU 设备的实机复测。

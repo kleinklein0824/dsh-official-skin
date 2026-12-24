@@ -6,6 +6,40 @@
 
 包版本以 `package.json` 为准，发布时同步 README、Git 标签与 npm 包。
 
+## [1.3.0] - 2026-12-24
+
+### 新增与改变
+
+- **浅色点击跃鲸改为官方原生优先。** DSH 首页已经提供 `canvas[data-home-whale]` 时，空白点击由官方自己的渲染器播放点阵 / 代码鲸鱼：皮肤不拦截默认行为、不调用 `stopPropagation`、不创建自研跃鲸 canvas、不复制或重画官方帧。事件过滤（主按钮、非交互区域、无选中文字、首页 hero 内）仍由皮肤完成。
+- **蓝墨色原生融合。** 仅当插件启用且处于浅色主题时，以低优先级的 `html[data-dsh-ds-native-leap="on"] body:not([data-ds-dark-theme]) canvas[data-home-whale]` 将官方画布从默认的 `.18` / 灰度提升到 `opacity:.9`，并应用 `grayscale(1) brightness(.50) sepia(1) saturate(6) hue-rotate(185deg) drop-shadow(0 0 .38px rgba(2,36,82,.95))`。`--dsh-ds-native-whale-opacity` 与 `--dsh-ds-native-whale-filter` 可在运行时调参。只改渲染样式，不改官方位图、canvas 尺寸、动画参数、事件或 DOM 结构。
+- **白鲸让位舞台。** 官方开始播放后，皮肤仅在约 5.7 秒内用一条轻量 rAF 调节自己的常驻 `.dsh-ds-whale`：沿用 `smooth01(p/.16)` 到场、`p=.80` 起回升、最低约 `0.0864`，结束恢复浅色默认 `0.72`。原生在场时不启动原有自研 canvas 的绘制循环；空闲零新增 rAF / canvas。切深色、离开首页、减少动态或卸载实例会取消该 rAF 并恢复对应主题的白鲸样式。
+- **新增：浅色空白新会话首页自动周期重播。** 官方原生画布在浅色空白首页可见时，首次约 `1.8s` 自动起表，此后按 `AUTO_INTERVAL=9000ms` 每约 9 秒起一轮，每轮由官方自己播放约 5.5～5.7 秒点阵 / 代码鲸。调度用一条轻量 `setTimeout` 链，不轮询、不增加常驻 rAF / canvas；到点对官方画布派发一次冒泡的合成主按钮 `click`，复用官方自己的 React 监听，活动 / 让位仍走原原生舞台。诊断属性 `data-leap-trigger="auto"` 只用于区分自动与手动。深色、减少动态、未发送草稿、后台标签页、非首页都不触发；切深色 / 草稿 / 减少动态 / 卸载会清 timer 或取消舞台，允许后 `resumeAuto()` 或可见性恢复重新起表。发送消息或回复完成后不会在会话页硬播；点「新会话」回到首页后重播。
+- **原有点击路径未改坏。** 手动点标题周围空白继续由浏览器原生事件直接交给官方，**不写 `data-leap-trigger`、不派发合成事件**；自动起表与正在播放时忽略再次点击。缺少官方画布的旧宿主只有手动点击才进入自研回退（`skin-fallback`），不自动播自研版。回退的两轮交替、约 5.7 秒清理、白鲸让位与恢复、输入与深色抑制继续保留；原生与回退互斥。
+- **深色与非触发边界不变。** 深色不进入融合、自动调度或回退；官方画布继续 `opacity:.18` 与 `grayscale(1)`，皮肤深色渐变、极光、星座、粒子鲸与 `screen` 混合保持原样。悬停标题旁那一枚官方小鱼标继续游动、移开静止；输入框、按钮、侧栏、标题、标签与仅 hover 不触发；`prefers-reduced-motion: reduce` 不触发并即时停止。官方版本只有一条大鲸（点阵 / 代码两个形态）、一枚悬停鱼标和一个忙碌尾标，没有“多条小鱼背景游动”动画；本版不新造或暗示不存在的官方鱼群。
+- **清理与诊断。** `disposeInstance` 继续清除插件根节点、样式、按钮与诊断对象，取消自动 `setTimeout`、移除 media 查询监听、取消舞台 rAF、恢复白鲸样式并摘除 `data-dsh-ds-native-leap`；卸载后官方 canvas 立即回到宿主默认 `.18` / `grayscale(1)`。部署标记更新为 `37`，`BUILD = "20261224-0252"`；`package.json` 版本为 `1.3.0`，`engines.dsh: ^0.3.0-rc.1`、`lib/index.js`、`cordis.patch.yml`、依赖列表均未改。
+
+### 视觉取舍
+
+- 官方原生鲸鱼比 `1.2.0` 自研版本更细腻、位置更靠内容区；实验室在真实官方画布上比较了 `.18` 至 `.9` 不透明度及中性灰、蓝墨、蓝墨加投影等滤镜。最终取 `.90` 与蓝墨加极细投影：点阵鲸的蓝点更清楚，代码鲸由很淡的细字变得可辨，同时不压过「探索未至之境」标题与玻璃输入卡。以上是隔离无头 Chrome 截图上的目视取舍，不是对所有显示器 / GPU 的保证。
+- 常驻白鲸保留为极淡的玻璃底纹（约 `.0864`），没有硬切隐藏；结束后完整恢复到 `.72`。这不是把自研鲸叠在官方上——最终两轮全程自研跃鲸节点为 0。
+- 已用新的真实截图替换 `docs/preview-light.png`、`docs/preview-light-code.png`，新增 `docs/preview-light-mobile.png`；深色预览未改。`1.2.0` 的旧自研预览仍可通过 Git 历史查看。
+
+### 验证
+
+- `node --check lib/client.js`、`node --check lib/index.js`、`node --check` 验收脚本通过。隔离 rc.5 宿主（真实服务端、客户端模块与 Cordis fiber；Playwright / Chrome 无头）执行 `fusion-qa.cjs`：**21 项全部通过，0 页面错误 / 0 控制台错误**，结果见工作区外的 `dsh-official-skin-ops-20261223-2309/evidence/fusion-qa/fusion-results.json`。
+- 桌面 `1440×900`：浅色空闲无自研跃鲸、无舞台启动；官方点阵首轮在约 1500ms 原始 alpha 非零峰值落入 `80..150` 的采样容差（实际会随帧相位浮动，非逐帧恒值）；官方第二轮切到代码字符，形态由 raw 像素非零与目视截图共同确认；两轮结束时原始 `getImageData` 全零、临时跃鲸节点增删记录为空、白鲸 `.72`。接口只在隔离宿主验证，alpha 阈值不是 DSH 公共 API 承诺。
+- 以真实 `getComputedStyle` 与 canvas 像素核对：原生 `opacity .9`、蓝墨滤镜、`zIndex -1`、`pointer-events:none`；hover 小鱼 `animate` 计数 `0 → 1 → 0`、transform matric 变动后归 none；修改两个 CSS 变量即时生效并可恢复默认。白鲸在播放中 `.0864`，恢复 `.72` / `normal`。
+- 回退：测试仅临时从页面移除官方 canvas（不修改宿主文件）模拟无原生能力的发布版；两轮分别出现 `skin-fallback` 的 `pixels` 与 `code` 2D canvas，backing `1440×900`，白鲸让位与恢复正确，结束后 `#dsh-ds-leap` 增删恰为 `added/removed` 两对，全程零错误。
+- 深色与交互：深色官方原生样式保持 `.18/grayscale(1)`，皮肤白鲸 `opacity 1 / screen`、无自研节点；深色点击空白不触发融合。输入框点击后 650ms 原始 alpha 仍为零且无自研节点、无错误。
+- 移动触屏仿真 `390×844 @2x, isMobile, hasTouch`：官方原生 canvas rect `[0,40,390,804]`、backing `[780,1608]`，空白点击后原始非零且皮肤样式已着色，白鲸让位、无自研 canvas、零错误；最终截图目视复核点阵可辨、不遮住主交互。
+- 播放中打断三项：临时隐藏 hero 的官方 mark 令首页判定失效，下一帧停止舞台并把白鲸恢复 `.72`，官方继续自己播放直到归零；原生播放中切深色，白鲸恢复 `1/screen`、官方回 `.18/grayscale(1)`，再切回浅色白鲸 `.72`、官方 `.9`、无残留；播放中调用 `window.__dshDsDispose()` 后皮肤根节点/作用域/实例归零，官方保持播放且最终归零，恢复默认样式，零错误。
+- **最终版部署标记 `37` 自动调度回归：** `node --check lib/client.js`、`node --check lib/index.js`、`node --check auto-whale-qa.cjs` 通过；隔离 rc.5 宿主 / Chrome 无头执行 `auto-whale-qa.cjs`，**14 / 14 通过，0 页面错误**，证据在工作区外 `dsh-official-skin-ops-20261223-2309/evidence/auto-whale-qa/auto-whale-results.json`、`auto-whale-qa.log`、`auto-01-pixels.png`、`auto-02-code.png`。实测浅色不点击即自动起表，四轮起播间隔 `8871 / 9109 / 8963ms`，轮长 `5517 / 5635 / 5617 / 5650ms`，峰值 raw `103520～112184` / alpha `115～131`，白鲸最低 `.0864`、结束 `.72` / raw 全零；前两轮分别为点阵、代码，无自研跃鲸节点。真实空白 `(1400,840)` 点击一轮完整播放、`engine:native-fused`、`trigger:null`，输入框不触发；深色观察 >1 周期零自动，回浅色恢复；reduce 观察 >1 周期零自动、播放中 reduce 立即恢复并停未来；未发送草稿抑制、清空后下一 tick 恢复；后台标签页抑制、切回 visible 恢复；均零错误。
+- 限制：未对官方动画做新的帧时间采样，未在真实 Windows Desktop 原生窗口、真实 GPU、实体手机或长期连播下复测；自动调度验收在隔离桌面 `1440×900` 完成，移动触屏 / 缺原生回退 / 原生播放中卸载等 21 项原生融合证据来自上一迭代 `36`，未在本轮全部重跑。原生官方动画本身仍跟随宿主版本，宿主更换画布结构时需复核选择器、合成事件与验收脚本。
+
+### 发布状态
+
+- **2026-12-24 正式发布。** GitHub `main`、annotated tag `v1.3.0`、GitHub Release 与预构建 `.tgz` / `.zip` 资产同步，npm Trusted Publishing 发布 `dsh-official-skin@1.3.0` 并验证公开可拉取；README、CHANGELOG、兼容性记录与 Release 触发说明同步更新。已收录的第三方市场目录 / awesome 清单由维护方刷新，不把它们自动取得本版说成保证。本机 `desktop` profile 的 `link:` 安装指向源码仓库，用户需完全退出并重新打开 DSH Desktop 才会载入；不强制关闭用户正在使用的应用。
+
 ## [1.2.0] - 2026-12-24
 
 ### 新增
