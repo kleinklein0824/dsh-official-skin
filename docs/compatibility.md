@@ -26,6 +26,14 @@
 
 未覆盖：本轮没有重跑 `1.3.3` 的 37 项触发 / 主题专项或 `1.3.0` 的首页调度专项；英文通过隔离页的语言环境核对，不是完整原生多语言安装；未测真实模型回复端到端与 GPU 帧时间。`1.3.4` 的独立 22 / 22 与公开分发证据仍是历史记录，不并入本轮数字。
 
+### 公开发布与分发核验：30 / 30 项通过
+
+`2026-12-24` 发布 `v1.3.5`：GitHub 标签、Release 与 npm `latest` 都指向发布提交 `45380cfc5407833da0ffb15cd3b8a9c6632f0293`。GitHub Release `496238140` 于 `2026-12-24T14:44:15Z` 发布，四个附件为 `dsh-official-skin-1.3.5.tgz`、`dsh-official-skin-1.3.5.zip`、`COMPATIBILITY-1.3.5.md` 与 `SHA256SUMS-2026-12-24.txt`。
+
+同一发布事件触发 [Trusted Publishing 工作流 run 51607420550](https://github.com/kleinklein0824/dsh-official-skin/actions/runs/51607420550)（job `159510931550`）成功；npm 于 `2026-12-24T14:46:44.302Z` 完成发布，发布者为 `GitHub Actions / trusted publisher github`。npm tarball 为 `3,384,821` 字节，SHA-256 `f985d5fcb133d0a6429eebaa2b1836ed99f150ed8728b3a2b3902e081e056d3b`，解包 `lib/client.js` 与已验收源码字节一致；发布 provenance 与 SLSA attestations 已公开且绑定该 tarball 的 SHA-512 与正确的仓库、标签、工作流。
+
+独立公开核验脚本于 `2026-12-24T14:47:47Z` 完成 **30 / 30** 项：工作流与发布元数据、npm 完整性、provenance 及签名、GitHub 四个附件实际下载与校验和、历史 `v1.3.1` 撤回警示、公开标签和包内文档一致性全部通过。npm 包与 GitHub tarball 解包后 17 个文件内容实质相同（15 个逐字节一致，`package/cordis.patch.yml`、`package/lib/index.js` 仅平台换行差异）。本记录与发布状态回填属于发布后文档同步，不改已发布标签、tarball 内容或已验收客户端源码。
+
 ## 1.3.4：鲸跃云澜设置「保存设置」确认与草稿 / 校验（2026-12-24 发布）
 
 核对日期：2026-12-24（America/Los_Angeles）。包版本与诊断 API 为 `1.3.4`，部署副本标记 `41`，`BUILD "20261224-0558"`，最终 `lib/client.js` SHA-256 `E6F78E391C8782BB831B7E838E366CE853D21823C5BAC451BE433B7EA17BD24E`。核对环境仍是基于本机已安装 DSH `0.3.0-rc.5` 服务端、客户端 bundle 与真实 Cordis fiber 的隔离 Web profile，staging 指向同哈希的 `lib/client.js`，由 Playwright 驱动 Chrome 无头。**隔离 Web 证据不等同于原生 Windows Desktop 窗口、真实 GPU 帧时间或真实模型对话端到端。**

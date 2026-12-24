@@ -27,7 +27,8 @@
 
 ### 发布状态
 
-- 本版通过 GitHub Release `v1.3.5` 的发布事件触发 Trusted Publishing（OIDC）工作流发布到 npm，GitHub Release 同步附带预构建包、完整兼容性记录与校验和；公开可用性与来源验证结果见本仓库主分支的发布记录。
+- **已正式发布并完成公开核验。** `v1.3.5` 标签、Release 与 npm `latest` 均指向提交 `45380cfc5407833da0ffb15cd3b8a9c6632f0293`。GitHub Release `496238140` 于 `2026-12-24T14:44:15Z` 发布，附带预构建包、完整兼容性记录与校验和；同一发布事件触发 Trusted Publishing（OIDC）工作流 [run 51607420550](https://github.com/kleinklein0824/dsh-official-skin/actions/runs/51607420550) 成功，npm 于 `2026-12-24T14:46:44.302Z` 完成发布，发布者 `GitHub Actions / trusted publisher github`，并附发布 provenance 与 SLSA attestations。
+- 公开分发核验 **30 / 30 项通过**（`2026-12-24T14:47:47Z`；报告保存在本轮 ops `release-v1.3.5/public-verification.json`）：npm `latest=1.3.5`、公开标签和工作流指向发布提交；npm tarball 为 `3,384,821` 字节，SHA-256 `f985d5fcb133d0a6429eebaa2b1836ed99f150ed8728b3a2b3902e081e056d3b`，其 `lib/client.js` 与已验收源码字节一致；provenance 绑定该 tarball 的 SHA-512 与正确的仓库、标签、工作流；GitHub 四个公开附件可下载且与本地校验和一致；npm 包与 GitHub tarball 解包后的 17 个文件内容实质相同（15 个逐字节一致，2 个仅平台换行差异）。详细证据见 `docs/compatibility.md` 的 `1.3.5` 记录。
 
 ## [1.3.4] - 2026-12-24
 
