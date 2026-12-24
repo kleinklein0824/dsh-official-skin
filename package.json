@@ -1,7 +1,7 @@
 {
   "name": "dsh-official-skin",
-  "version": "1.3.0",
-  "description": "DeepSeek 官网风格皮肤：深蓝宇宙感背景（流体极光 + 粒子鲸鱼 + 星座网格）与浅色玻璃主题，右上角一键切换",
+  "version": "1.3.1",
+  "description": "DeepSeek 官网风格皮肤：深蓝宇宙感极光与浅色玻璃主题，官方浅色鲸鱼周期 / 发送 / 回复结束可配置触发，右上角一键换肤",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

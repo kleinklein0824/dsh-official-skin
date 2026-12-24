@@ -2,6 +2,47 @@
 
 本文件按核对时间从新到旧排列。每条记录写明核对对象、一手源码位置、真实宿主证据与未覆盖范围；历史记录不因新版本发布而扩大其验证范围。
 
+## 1.3.1：可配置触发、设置面板与会话事件回退鲸（2026-12-24 发布）
+
+核对日期：2026-12-24（America/Los_Angeles）。包版本 `1.3.1`，诊断 API `version: "1.3.1"`，部署标记 `38`，收尾 `BUILD 20261224-0346`。环境沿用 `1.3.0` 的真实隔离宿主：本机 DSH `0.3.0-rc.5` 安装资源的服务端、客户端 bundle 与 Cordis fiber 在隔离 Web 入口运行，由 Playwright 驱动 Chromium 无头；staging 使用本仓库最终 `lib/client.js`（SHA-256 `BCDF6AE6B6FBBD9DCE8490FFEFC7AF03CB67A60B2C83EE990099CF92D96EC382`）。**这是隔离 Web 证据，不等同于原生 Windows Desktop 窗口、实体设备、真实 GPU 帧时间，或真实模型对话端到端。**
+
+### 实现与宿主边界
+
+- `engines.dsh` 保持 `^0.3.0-rc.1`，`lib/index.js`、`cordis.patch.yml`、包依赖与宿主文件未改，无新增依赖。改动都在客户端皮肤：`startLeapWhale()` 的触发调度 / 回退、只读 `uiSession` 订阅、属性 / 样式 / 设置面板与诊断 API。深色皮肤绘制和官方画布处理不增加新视觉；不增加鱼群或第二块官方鲸。
+- **配置**：`DEFAULT_CONFIG = { homeAuto:true, onSend:false, onReplyComplete:false, intervalMs:9000, firstDelayMs:1800, sendDelayMs:650, replyDelayMs:700 }`，存浏览器 `localStorage` 的独立 `CONFIG_KEY`；`normalizeConfig` 对布尔值严格回退默认，对数值做夹限：`intervalMs 5000..120000`、`firstDelayMs 500..60000`、`sendDelayMs/replyDelayMs 0..5000`。`setConfig(patch)` 只接受已知字段并即时写回 / 保存，`resetConfig()` 删存储回默认，切主题不重置。面板输入只覆盖周期、首轮等待与三个开关；发送 / 回复微调延迟仅由 API 设置。
+- **设置 UI**：皮肤在主题按钮左侧注入唯一一个滑杆按钮 `aria-label="跃鲸触发设置"`（英文环境对应 label），`aria-haspopup="dialog"` / `aria-expanded` 随开关变化；一个 `role="dialog"` 面板含三个原生 checkbox、两个 `input[type=number]`（step 0.5 秒 / 1 秒）、预览与恢复默认按钮，Escape 关闭并更新 `aria-expanded`；没有实现把键盘焦点显式送回滑杆按钮，也未做完整键盘焦点圈测试。按钮只在主题服务可用、插件活跃时工作；面板不阻止真实发送。隔离验收核对唯一性、默认值与持久化、无横向溢出；不声明做了独立的人工美学 / 对比度审查。
+- **首页周期**：保持 `1.3.0` 的原生优先路线。`armAuto(firstDelayMs)` 在浅色、正常动态、可见、非模态、首页且已有可见官方 `canvas[data-home-whale]` 时起一条 `setTimeout`；到期条件成立才 `triggerNative('auto')` 向官方画布发送合成主按钮点击，记录 `native-fused / auto`。官方正常播放由自身持续约 5.7 秒，皮肤通过 `MutationObserver` / rAF 观察并让位白鲸，消退后等 `intervalMs` 再排下一轮；不使用固定从起播计时的 interval。`manualTrigger("preview")` / 内部触发统一互斥：手动点、自动、预览或事件不会同时叠两条；播放中的事件按源码规则排一次。原生舞台缺画布、深色、减少动态、草稿、隐藏标签页或模态遮罩不会自动开播，条件消失清理定时器并复原白鲸。
+- **发送 / 回复事件**：`setupHostBridge()` 通过 `themeService` 注入的 `uiSession` 找到当前 adapter / session；不调用发送服务，不读取消息字符。订阅真实 `Session` 变更（实际绑定含 `notifier.onHostSessionSnapshot`），只投影 `sessionId / running / pendingSubmissions.length / lastEvent`。`running=false` 时新增 pending（或空闲直接进入 running）作为一次 `send` 信号；`running=true→false` 作为一次 `reply` 信号，含正常结束、停止或失败对应的统一完成信号；初次绑定与切 session 只建基线。信号触发前默认延迟 650 / 700ms，最终经与回退相同的门控创建皮肤 `#dsh-ds-leap` 2D canvas（`skin-fallback`，`playbackSurface:"conversation"`），结束后清理、恢复白鲸；首页且有官方 canvas 时仍可优先用官方舞台。会话内不会用皮肤画布冒充官方 `native-fused`，且回退位于独立背景层。
+- **待播 / 防护**：若 `send` 回退在播时收到 `reply`，只记一个 `queuedSource="reply"`，不创建第二个 canvas；当前动画自然结束后消费这一槽并播回复。再次事件不累加。关闭对应开关不发信号；两个都关，即使真实 Session 变化也不绘制。深色 / reduce / hidden / 模态 / 非可用会话使该次排期或绘制被取消；主题与媒体变化触发 `cancel()` / 重新同步周期。无宿主桥、非交互页面或会话尚未绑定，状态显示 `available:false` 并安全降级为仅首页 / 手动，不伪造回复。
+- **减少动态对账**：Chromium 偶发漏发 `matchMedia('(prefers-reduced-motion: reduce)')` 的 change 时会恢复不了排期。最终客户端在生命周期内保留一条每 `120ms` 的 `setInterval` 对比当前媒体值与缓存值，不一致时调用 `onMotionPreference()`（停播 / 取消并等允许后重排）；正常事件路径照常工作。这条检查随客户端启用，在深色与空闲也存在，但只做轻量比较，不绘制或驱动鲸鱼；`dispose()` 清理 interval、事件、rAF、超时与回退 canvas / 诊断对象。它不是空闲零 timer；首页默认空闲时除此之外只有一条重播 `setTimeout`，动画 rAF 只在真实播放时存在。
+- **API 与兼容性边界**：公开诊断对象在原有 `getState()` 等之外增加 `cancel()`、`getConfig()`、`setConfig(patch)`、`resetConfig()`、`openSettings()`、`trigger("preview")`。宿主会话桥使用本机 rc.5 宿主已有的 `uiSession` 注入服务与 `Session` 公共快照 / notifier；若未来 DSH 改内部字段、notifier 或注入契约，需要重跑本表。`getState()` 上报 `engine / trigger / activeSource / queuedSource / playbackSurface / config / host`，便于确认触发来自原生自动、手动、预览、send 还是 reply。
+
+### 38 项隔离验收：全部通过
+
+`node --check lib/client.js`、`node --check lib/index.js` 与 QA 脚本语法复检通过。最终 staging 上以 `node multi-trigger-qa.cjs` 运行，报告 `passed:38, failed:0, total:38, pageerrors / plugin console errors: 0`，收尾复跑报告时间 `2026-12-24T11:50:26.840Z`、进程退出码 0。产物在工作区外 `C:\Users\Klein\Desktop\Purge test\dsh-official-skin-ops-20261223-2309\evidence\multi131-qa-report.json`、原始运行日志 `multi131-qa-run.log`，以及收尾复跑日志 `multi131-final-qa.log`。
+
+| 检查组 | 验收内容与实测证据 |
+| --- | --- |
+| 宿主与初始状态 | 关闭隔离首次运行登录对话框后浅色 / normal-motion 可用；`host.available:true`、`running:false`、`pendingCount:0`；恰好 1 个隐藏设置面板和 1 个皮肤滑杆按钮，原有 localStorage 键未被替换 |
+| 设置 UI / 持久化 | 点击打开 dialog、`aria-expanded` 正确；默认勾选 homeAuto，onSend/onReplyComplete 关，interval `9`、first `1.8`；三 checkbox 与两数字输入即时写入配置；`localStorage` 保存，整页 reload 后重开面板仍回填；恢复默认回到 9000/1800/650/700 与三开关默认；Escape 关闭并更新 aria-expanded；深色下仍可打开且状态提示不活跃；无横向溢出 |
+| 输入规范化 | 非法布尔回退；5 / 120 秒间隔边界与 0.5 / 60 秒首轮边界、发送 / 回复延迟 `0..5000ms` 夹限 |
+| 自动首轮 / 周期 | 用 `firstDelayMs:500, intervalMs:5000` 实测首轮 `trigger:auto, engine:native-fused, playbackSurface:home`，自然结束一轮 `5626ms`（约 5.7 秒），下一轮从自然结束到新起播空档 `5019ms`（约 5 秒），不是每 5 秒强行重起 |
+| 自动主题 / 动态 | 切深色立即 `active:false, stageActive:false, autoArmed:false`，继续观察保持空闲；切回浅色 `autoArmed:true`；reduce 停播且不排，保持空闲，normal 恢复后 `autoArmed:true` |
+| 手动控制与预览 | 隐藏原生 canvas 后 `trigger("preview")` 走 `skin-fallback`、`playbackSurface:home`、`active:true`、`stageActive:false`，约 5.7 秒自然结束后恢复 `active:false` 且 canvas 数回 4；`cancel()` 同时排空 active/autoArmed |
+| 模态遮罩 | 添加可见 `role=dialog aria-modal=true`（真实宿主首次登录层场景）后，首页自动暂停且 `trigger("preview")` 被拒绝，不创建在播回退 |
+| 真实 Session 接线 | 从宿主注入的 `uiSession` 取到真实当前 session，绑定其真实 `Session` 的监听回调（`listenerFound:true, baseSession:true`）；**状态变化由测试侧合成只读快照触发，未向服务器提交提示词** |
+| 发送信号 | 空闲新增 pending 后触发 `send` 回退：`active:true, activeSource:"send", engine:"skin-fallback", playbackSurface:"conversation", trigger:"send"`；随后的 running=true 与上一发送重复，不产生第二次；空闲→running 无 pending 也能兜底触发一次 |
+| 回复信号与单槽排队 | 发送回退仍在播时合成回复完成 → `activeSource:"send", queuedSource:"reply"`；当前自然结束后变 `activeSource:"reply", trigger:"reply", queuedSource:null`，只排一次；仅开回复开关时也能由回复结束触发 |
+| 关闭开关 / 重载 | 两事件开关均关时发送与回复变化后 `active:false, stageActive:false`，不绘制；reload 后仅剩 1 面板 / 1 按钮、api 1.3.1、配置回归默认 |
+| 页面与插件错误 | 全程 `pageerror / plugin console error` 为 0；无未清理测试 DOM 影响结果 |
+
+### 未覆盖与注意
+
+- 会话验收是**在真实浏览器 / 真实 Session 对象上合成只读状态**，证明监听接线、信号分类、去重与排队，不等于发送一次真实模型请求并等待真实 GPU 回复的端到端测试；没有消耗真实提示词，也没有验证外部模型结束事件的所有异常分支。真实使用时请按 README 步骤实际发送 / 等一次回复观察。若宿主未来改 `Session` 的 `running` / `pendingSubmissions` / notifier 结构，桥可能报 unavailable 或不再收到触发，这是兼容性边界而非代发回退。
+- 本版未重做 `1.3.0` 的 14 项原生 5.7 秒视觉核对或更早的 21 项移动触屏 / 原生融合目视全套；新回归确认了原生自动调度仍在、主题 / 动态 / 周期 / 预览控制及回退清理，但新设置面板的 DOM 尺寸 / 可访问属性和无溢出是自动核对，不是独立人工视觉审计；未测高对比模式、超窄屏触屏、真实 GPU 帧时间与长时间常驻开销。
+- 减少动态对账 interval 在整个客户端生命周期内运行（约 8.3 次/秒的媒体查询读取），不只在播放时；开销未单独做 CPU profile，不宣称零常驻 timer。卸载 / 热重载由最终复跑与普通 dispose 测试覆盖。
+- 官方“是否多小鱼”仍是 `1.3.0` 源码巡检结论：52 个公开 release tag 可取得历史中没有浅色小鱼群；`1.3.1` 没有新增鱼群。新增的会话回退鲸是**皮肤自己的可选视觉**，与官方原画布严格区分，不声称官方发布过该效果。系统 Windows 动画设置仍由 `prefers-reduced-motion` 控制，页面刷新 / 重启才载入新客户端。
+
 ## 1.3.0：浅色原生官方鲸鱼融合 + 自动重播（2026-12-24 发布）
 
 核对日期：2026-12-24。包版本 `1.3.0`，部署标记 `37`，`BUILD 20261224-0252`。环境：本机 DSH `0.3.0-rc.5` 安装资源在隔离 Web 宿主中真实运行（服务端、客户端 bundle 与 Cordis fiber），Playwright 驱动 Chrome 无头；隔离 profile 的 `node_modules/dsh-official-skin` 为测试 staging 副本。**不等同于原生 Windows Desktop 窗口、实体设备或真实 GPU 帧时间测试。**
