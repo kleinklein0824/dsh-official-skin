@@ -57,7 +57,21 @@
 
 ### 公开发布与分发核验
 
-待 GitHub 推送、`v1.3.6` Release 与 npm 公开发布核验后回填。
+核对时间：2026-12-26（Asia/Taipei）。**GitHub、npm registry 与 npm 包内的客户端脚本均已核验为最终 `1.3.6`；公开发布均已成功。**
+
+- **Git / GitHub：** `main` 发布提交 `402140075adda08cb3668125251fd023508f244e`（`perf: share 30Hz animation pump and phase switch scans (v1.3.6)`）已推送；附注标签 `v1.3.6`（tag object `0850a485b6d7a3433dfcf66dcd34f956f2057c16`）已推送。公开仓库 `default_branch = main`，公开 `lib/client.js` 重新拉取后 SHA-256 与最终一致；发布后回填文档的 `main` 提交另行记录。
+- **GitHub Release：** [v1.3.6](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.3.6) id `497609072`，name `dsh-official-skin v1.3.6`，`draft: false`、`prerelease: false`、`make_latest: true`，target commit `4021400…`，`published_at: 2026-12-25T18:33:09Z`（Asia/Taipei 2026-12-26 02:33:09）。`releases/latest` 返回 `v1.3.6`。
+- **Release 附件（4 个 `state: uploaded`，均从公开 `browser_download_url` 重新下载并比对）：**
+  | 附件 | 字节数 | asset id | SHA-256（下载值 = 本地文件 = `SHA256SUMS-2026-12-26.txt`） |
+  | --- | --- | --- | --- |
+  | `dsh-official-skin-1.3.6.tgz` | 3,398,594 | `942126916` | `a8ac1d146c4d1b585ea5b88b576c5bf69a34760a88419eb992b29b802cc054fa` |
+  | `dsh-official-skin-1.3.6.zip` | 3,403,229 | `942127129` | `e320e05b42cd6e1b7f7ee67bcc95945e30b9619abd6f3c8a38df9e8f9341c138` |
+  | `COMPATIBILITY-1.3.6.md` | 87,841 | `942127262` | `d6835cddb25990ce5202e57df5a9eaee98cba5a921ccdc447cf72d2bf77ac3ba` |
+  | `SHA256SUMS-2026-12-26.txt` | 280 | `942127351` | `1de9f8403577b4ea5b6b11ddead0a8fd914ff270cdcfbdf45385e822cc08f7b2` |
+  解包 GitHub `.tgz` / `.zip` 的 `lib/client.js` 均为 518,156 字节、SHA-256 `0DA3446CD2E47AEAD6DE29166EFC8FF422604EAB3C81BA98A10A66B658248714`；`.zip` 清单与 `v1.3.6` tag 跟踪文件一致。
+- **GitHub Actions：** run [51829868637](https://github.com/kleinklein0824/dsh-official-skin/actions/runs/51829868637)（`Publish to npm`，event `release`，head branch `v1.3.6`，head_sha `402140075adda08cb3668125251fd023508f244e`）`completed / success`；job `160235955224` success，步骤 `Check tag matches package.json version` 与 `Publish` 均 success。日志：`+ dsh-official-skin@1.3.6`、`Publishing to https://registry.npmjs.org/ with tag latest and public access`、`publish Signed provenance statement`，`logIndex=4584935965`。
+- **npm：** `npm view dsh-official-skin version` → `1.3.6`，`dist-tags.latest = 1.3.6`。官方 registry 元数据 version `1.3.6`、`dist.tarball = https://registry.npmjs.org/dsh-official-skin/-/dsh-official-skin-1.3.6.tgz`、`shasum = 4a59d720a61152c4239f6aace5a58b3846d54b78`、`integrity = sha512-Nouzvqc4+V2nzQFgEb1JnCC8XVtsfhrGTKFDn1p+ymiZuUqbgW5nGA8OJFLQqXC8s3+t8VdldOm4LHxuo3aUWQ==`、`unpackedSize = 3801237`、`fileCount = 17`。重新下载 registry tarball（3,398,552 字节；registry 重新打包，字节数与 GitHub 附件略异但内容相同），独立计算 SHA-512 base64 与 integrity 完全一致；解包 `package.json` 版本 `1.3.6`、`package/lib/client.js` SHA-256 与最终客户端一致。`/-/npm/v1/attestations/dsh-official-skin@1.3.6` 返回 publish bundle 与 `https://slsa.dev/provenance/v1` 两条 statement，已保存为 `release-v1.3.6/npm-attestations-1.3.6.json`。
+- **本地 / 镜像同步：** 本地 `desktop` profile 的插件目录仍为指向主工作区的 SymbolicLink，读取到的 `lib/client.js` 已是最终哈希（已重启宿主加载到标记 `43` 的隔离验收实例；用户的原有桌面窗口刷新或重启后生效）。GitHub 上传文件夹镜像仓同步同一提交并在独立备份目录保留 `backups/v1.3.5/` 与 `backups/v1.3.6/`。机器可读核验报告：`release-v1.3.6/public-verification.json`（`ok: true`）。
 
 ## 1.3.5：「鲸跃云澜」/ Whale over Cloud Waves 正式命名（2026-12-24）
 

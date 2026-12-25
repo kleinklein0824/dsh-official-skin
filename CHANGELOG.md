@@ -33,7 +33,11 @@
 
 ### 发布状态
 
-- 待完成 GitHub 推送、`v1.3.6` Release 与 npm 公开发布核验后回填。
+- **GitHub 已发布：** `main` 已推送至 `402140075adda08cb3668125251fd023508f244e`，附注标签 `v1.3.6`（tag object `0850a485b6d7a3433dfcf66dcd34f956f2057c16`）已推送；[v1.3.6 Release](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.3.6) id `497609072`，`draft: false`、`prerelease: false`、`make_latest: true`，于 `2026-12-25T18:33:09Z`（Asia/Taipei 2026-12-26 02:33:09）发布，target commit 与上述 main 一致。
+- **Release 附件（均已从公开下载 URL 重新下载并核对 SHA-256）：** `dsh-official-skin-1.3.6.tgz` 3,398,594 字节 `a8ac1d14…cc054fa`、`dsh-official-skin-1.3.6.zip` 3,403,229 字节 `e320e05b…9341c138`、`COMPATIBILITY-1.3.6.md` 87,841 字节 `d6835cdd…7ac3ba`、`SHA256SUMS-2026-12-26.txt` 280 字节（下载附件校验和与本地 `SHA256SUMS-2026-12-26.txt` 完全一致）。解包后 GitHub 源码包与 npm 包内 `lib/client.js` 的 SHA-256 均为 `0DA3446C…8248714`。
+- **npm 已公开发布：** `dsh-official-skin@1.3.6` 已由 GitHub Actions Release 触发的 Trusted Publishing 发布；`npm view dsh-official-skin version` 返回 `1.3.6`，`dist-tags.latest = 1.3.6`。官方 tarball `https://registry.npmjs.org/dsh-official-skin/-/dsh-official-skin-1.3.6.tgz` 为 3,398,552 字节（registry 重新打包，与 Release 附件字节数略异但内容一致），`integrity = sha512-Nouzvqc4+V2nzQFgEb1JnCC8XVtsfhrGTKFDn1p+ymiZuUqbgW5nGA8OJFLQqXC8s3+t8VdldOm4LHxuo3aUWQ==`（重新计算一致）、`shasum = 4a59d720a61152c4239f6aace5a58b3846d54b78`，解包 3,801,237 字节 / 17 个文件；解包 `package.json` 版本 `1.3.6`、`lib/client.js` SHA-256 与仓库最终客户端一致。npm 同时提供 publish attestation 与 SLSA provenance v1。
+- **发布工作流：** run [51829868637](https://github.com/kleinklein0824/dsh-official-skin/actions/runs/51829868637)（`Publish to npm`，event `release`，head `4021400`）`completed / success`，job `160235955224` success；日志确认 `npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access`、`+ dsh-official-skin@1.3.6` 与 provenance 语句。
+- **公开发布核验记录：** `release-v1.3.6/public-verification.json`；公开仓库 `main` 的 README 与客户端文件已重新拉取核对。`v1.3.6` tag 不移动；发布后回填文档的提交仅在 `main` 上。
 
 ## [1.3.5] - 2026-12-24
 
