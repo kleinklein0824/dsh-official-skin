@@ -6,6 +6,35 @@
 
 包版本以 `package.json` 为准，发布时同步 README、Git 标签与 npm 包。
 
+## [1.3.6] - 2026-12-26
+
+### 目标与保留项
+
+- **保持现有外观与效果，只优化内部工作量。** 动效帧率与节奏、着色器、混合方式、透明度、颜色、主题 300ms 交叉淡入、会话叠鲸 24fps / 5.7 秒、设置面板与草稿 + 「保存设置」契约、默认配置、公开 API、`engines.dsh`、`lib/index.js`、`cordis.patch.yml` 与依赖清单均不变。**每个玻璃气泡独立的 `backdrop-filter: blur(12px)` 没有被删减、合并或降低，GPU 加速未被关闭，也未改用软件渲染。**
+- 优化对象是本机约 144Hz 显示下，两条 30fps 常驻 rAF 循环在每个显示帧都被唤醒（即使没有任务到期）产生的空跑与无谓 WebGL 提交，以及界面切换 / 流式期间 DOM 观察与对话框 / 祖先样式检查的重复工作。
+
+### 实现
+
+- **共享 30Hz 动画帧泵**：`lib/client.js` 把极光与粒子鲸鱼两条常驻 rAF 合并为一条共享帧泵。每个任务按自己的 `interval`（33.33ms）维护 `nextDue` / `grid`；`onFrame(now)` 先收集本轮真正到期的任务，**没有到期任务时只续下一帧**，不计 `animTicks`、不经 `setTimeout(0)` 再次唤醒、不提交绘制；有到期任务时同步绘制并统一续帧，下一到期点按栅格等距对齐（`Math.floor((t + 0.5) / interval) * interval + interval`）。可见模态弹窗 / 不可见时沿用原门控且不注册 rAF，关闭后恢复；卸载时幂等取消帧与定时器。
+- **界面切换扫描重构**：合并同一轮内关联的结构变更并把观察器限制在皮肤关心的自身节点、会话容器与对话框边界；读取阶段（几何 / 布局 / 样式）与写入阶段（`data-dsh-skin`、内联样式、大底板打透等）分相，读取结果当轮复用；玻璃标记异步到提交阶段批量应用，仍为每个气泡保留 `backdrop-filter: blur(12px)`；对话框可见性与祖先样式检查按帧缓存、按需与节流复用，不再每轮或每个候选节点重复查询布局 / `getComputedStyle`。
+- **版本同步**：`package.json` 与 `lib/client.js` 诊断 `version` 升为 `1.3.6`，部署副本标记 `43`，`BUILD "20261226-0225"`；`README.md`、本文件、`NOTICE.md`、`docs/compatibility.md` 同步。未改视觉素材、着色器、默认配置、设置面板或宿主契约。
+
+### 验证与基准
+
+- `node --check lib/client.js` 通过；最终 `lib/client.js` 为 **518,156 字节**，SHA-256 `0DA3446CD2E47AEAD6DE29166EFC8FF422604EAB3C81BA98A10A66B658248714`，仓库与 staging 一致；staging 部署后重新验收，部署标记 `43`。
+- **帧节拍（隔离 Chrome 无头，144Hz，基于本机 DSH `0.3.0-rc.5` 资源的隔离 Web 宿主；浅色）**：`verify-136.cjs` 5 秒窗口 `animTicks` 150（约 30/s）、`animRenders` 300（60/s），`errors: []`；新增合成气泡的 `bubbleBf` 为 `blur(12px)`、`bubbleSkin: "light"`、`viewBg` / `innerBg` 仍为 `transparent`，`scans: 6`、`slow: 0`、`maxScanMs: 1.4`。修改前基线同一脚本约 `animTicks` 149 / `animRenders` 298，但旧实现另有每个显示帧的空跑 rAF；现在是真正按到期任务约 30Hz 提交。
+- **弹窗暂停**：`verify-pause-136.cjs` 可见弹窗打开时 `whileDialogOpen.ticks` / `renders` 为 `null`（帧泵未启动、无 tick 增量，无 rAF 空跑），`errors: []`；关闭后 3 秒窗口 `afterClose.ticksPerSec: 29.91`、`afterClose.rendersPerSec: 59.82`。
+- **外观与减少动态**：`verify-visual-reduced-136.cjs` 浅 / 深主题切换正常（深色 `darkClass: true`、`bgClass: "dsh-ds-dark"`、`bodyDark: true`、白鲸 `opacity: "1"` / `mix-blend-mode: screen`、极光与鲸鱼 canvas 1440×900），0 页面错误；`prefers-reduced-motion: reduce` 下 4 秒窗口实测约 36.14 tick/s、42.12 render/s（极光较低帧率与鲸鱼 30fps 两条不同间隔任务共享一泵的并集唤醒，保持各自原有节奏）。
+- **CPU / GPU 占用**（同机隔离 Chrome 无头、GPU flags `--enable-gpu --ignore-gpu-blocklist --use-angle=d3d11`；本轮修改前基线与最终客户端复测，单次数据，不代表所有机器或真实桌面）：
+  - 深色常驻极光 + 粒子鲸鱼（7 秒窗口）：主线程任务 `0.8509s → 0.6683s`（约 −21%），Script `0.3669s → 0.2995s`，RecalcStyle `0.1049s → 0.0782s`，渲染进程 CPU `1.268s → 1.086s`，GPU 进程 CPU `1.892s → 1.465s`（约 −23%）；WebGL `drawArrays` 计数极光 462 / 鲸鱼 231，与基线完全相同（没有减少绘制帧）。
+  - 合成流式（8 秒、18 个各带 `blur(12px)` 的测试气泡）：主线程任务 `1.5403s → 1.0786s`（约 −30%），Script `0.4818s → 0.3133s`，RecalcStyle `0.3209s → 0.2346s`，渲染进程 CPU `2.396s → 1.81s`，GPU 进程 CPU `4.253s → 2.812s`（约 −34%）；长任务 `1 次（最长 52ms）→ 0 次`，扫描次数仍为 5，18 个气泡仍各自带 `blur(12px)`，0 页面错误。
+  - 结论：仍有明显 GPU 成本来自**每个气泡独立的背景模糊**；本次未削减它，也不以关闭 GPU 加速规避。若真实使用仍卡，可在后续版本单独评估保留视觉的玻璃实现或由用户主动选择的性能档，不默认削减效果。
+- **边界**：上述为隔离 Web profile / Playwright Chrome 无头 / 合成 DOM 与只读快照结果，不等同于原生 Windows Desktop 窗口、真实模型对话端到端或真实 GPU 帧时间；`1.3.5` 的 25 / 25 设置保存与命名验收本轮未重跑，不并入本轮通过数。证据与脚本位于本轮 ops `evidence/perf-20261226/`。
+
+### 发布状态
+
+- 待完成 GitHub 推送、`v1.3.6` Release 与 npm 公开发布核验后回填。
+
 ## [1.3.5] - 2026-12-24
 
 ### 更名与同步

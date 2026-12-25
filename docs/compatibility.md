@@ -2,6 +2,63 @@
 
 本文件按核对时间从新到旧排列。每条记录写明核对对象、一手源码位置、真实宿主证据与未覆盖范围；历史记录不因新版本发布而扩大其验证范围。
 
+## 1.3.6：共享 30Hz 动画帧泵与界面切换扫描重构（2026-12-26）
+
+核对日期：2026-12-26（Asia/Taipei）。包版本与诊断 API 为 `1.3.6`，部署副本标记 `43`，`BUILD "20261226-0225"`，验收用 `lib/client.js` 为 518,156 字节、SHA-256 `0DA3446CD2E47AEAD6DE29166EFC8FF422604EAB3C81BA98A10A66B658248714`（仓库与 staging 一致）。环境为基于本机已安装 DSH `0.3.0-rc.5` 服务端、客户端 bundle 与真实 Cordis fiber 的隔离 Web profile，由 Playwright 驱动 Chrome 无头（144Hz，`--enable-gpu --ignore-gpu-blocklist --use-angle=d3d11`）。**隔离 Web / 无头 / 合成 DOM 证据不等同于原生 Windows Desktop 窗口、真实 GPU 帧时间或真实模型对话端到端。**
+
+### 目标与保留项
+
+- 用户要求按“保留现有外观和效果”优先优化：先改动画调度，把 144Hz 每个显示帧都执行的两个回调改成真正按约 30Hz 到期调度，保持原帧率与画面；再优化切换扫描（合并结构变更、限制观察范围、读写分相、避免取消后重跑与每轮重复检查对话框 / 祖先样式）；玻璃层仅在仍卡时再评估，不默认削减效果，不关闭 GPU 加速。
+- 极光与粒子鲸鱼的帧率、节奏、着色器、混合方式、透明度、颜色、主题 300ms 交叉淡入、会话叠鲸 24fps / 5.7 秒、设置面板与草稿 + 「保存设置」确认契约、默认配置、公开 API、`engines.dsh`、`lib/index.js`、`cordis.patch.yml`、依赖与素材均未改。
+- **每个玻璃气泡独立的 `backdrop-filter: blur(12px)` 原样保留**；未删除 / 合并 / 降低模糊，未关闭 GPU 加速或切换到软件渲染。硬件路径本来已启用，本次减少的是每个显示帧的无效回调 / WebGL 提交与重复扫描的工作量。
+
+### 实现
+
+- **共享帧泵**：`lib/client.js` 把极光与粒子鲸鱼的两条常驻 rAF 合并为一条共享帧泵。每任务按自己的 `interval`（当前两项均为 33.33ms）维护 `nextDue` / `grid`；`onFrame(now)` 先收集本轮到期任务 `dueTasks`，为空时只续下一帧（不计 `animTicks`、不调用 `setTimeout(0)`、不提交绘制）；有到期任务时递增 `animTicks`、同步绘制并累计 `animRenders`，随后用 `Math.floor((t + 0.5) / interval) * interval + interval` 栅格等距对齐下一到期点。可见模态弹窗 / 不可见时沿用原门控且不注册 rAF，关闭恢复；卸载仍幂等清理帧、定时器与状态。
+- **切换扫描**：`MutationObserver` 同轮变更合并、观察范围限制到皮肤关心的自身节点 / 会话容器 / 对话框边界；读取几何 / 样式 / 布局与写入 `data-dsh-skin`、内联样式、大底板打透等分相，读取结果当轮复用；玻璃标记异步到提交阶段批量应用且仍为每个气泡设置 `blur(12px)`；对话框可见性与祖先样式检查按帧缓存、按需与节流复用，避免每轮重复 `getComputedStyle` / 布局查询。
+- **版本同步**：`package.json`、`lib/client.js` 两处 `version` 升为 `1.3.6`，诊断版 `dataset.version = "43"`，`BUILD = "20261226-0225"`；`README.md`、`CHANGELOG.md`、`NOTICE.md`、本记录同步，README 新增 CPU / GPU 占用实测与玻璃成本取舍说明。未改视觉素材、着色器、默认值、设置面板、`lib/index.js`、`cordis.patch.yml` 或依赖。
+
+### 帧调度、暂停与外观回归
+
+`node --check lib/client.js` 通过。最终客户端复制到 staging（SHA-256 一致）后重新部署并验收；脚本与报告位于本轮 ops `evidence/perf-20261226/`（`verify-136.json`、`verify-pause-136.json`、`verify-visual-reduced-136.json`）。以下为本轮最终数据：
+
+| 检查 | 实测结果 |
+| --- | --- |
+| 浅色常驻帧节拍（`verify-136.cjs`） | 部署标记 `43`；5 秒窗口 `delta.ticks = 150`（约 30/s）、`renders = 300`（60/s，两项任务各 30fps）；`errors: []` |
+| 切换 / 玻璃标记回归 | 新增合成气泡 `bubbleBf: "blur(12px)"`、`bubbleSkin: "light"`；大底板打透 `viewBg: "transparent"`、`innerBg: "transparent"`；`domTest.scans: 6`、`slow: 0`、`maxScanMs: 1.4`；窗口内 `scansAdd: 1` |
+| 可见弹窗暂停（`verify-pause-136.cjs`） | 打开时 `whileDialogOpen.ticks = null`、`renders = null`（帧泵未启动、无 rAF / 无 tick 增量，1.5 秒观测）；关闭后 3 秒 `ticksPerSec: 29.91`、`rendersPerSec: 59.82`；`scansAfterClose: 2`；`errors: []` |
+| 浅 / 深外观（`verify-visual-reduced-136.cjs`） | 深色 `darkClass: true`、`bgClass: "dsh-ds-dark"`、`bodyDark: true`、`whaleOpacity: "1"`、`whaleBlend: "screen"`，极光与鲸鱼 canvas 1440×900；`errors: []`；截图 `after-light.png` / `after-dark.png` 人工查看与旧版外观一致 |
+| 减少动态上下文 | 4 秒窗口约 `36.14` tick/s、`42.12` render/s：极光按较低帧率、鲸鱼仍 30fps，两条不同间隔任务由同一泵按并集唤醒，属于原节奏保持而非提速；`errors: []` |
+
+修改前基线节拍约为 `animTicks` 149 / `animRenders` 298（5 秒），但旧实现另有每个显示帧都被唤醒的空跑 rAF；新实现 `animTicks` 只统计实际有任务到期并提交的帧，空转帧不再计 tick / 渲染，也不触发 `setTimeout(0)` 重唤醒。
+
+### CPU / GPU 基准（隔离无头，单次前后对比）
+
+同一台机器、同一隔离 Web 宿主与无头 Chrome（144Hz，`--enable-gpu --ignore-gpu-blocklist --use-angle=d3d11`），本轮修改前基线与最终 `1.3.6` 客户端复测；脚本 `bench-loops-136.cjs` / `bench-stream-136.cjs`，原始数据 `bench-loops.json`、`bench-loops-136.json`、`bench-stream.json`、`bench-stream-136.json`。**只代表该隔离无头环境，不是所有机器的保证，也不是原生 Windows Desktop 或真实模型对话的端到端数字。**
+
+| 场景（时窗） | 指标 | `1.3.5` 基线 | `1.3.6` | 变化 |
+| --- | --- | --- | --- | --- |
+| 深色常驻极光 + 粒子鲸鱼（7 秒） | 主线程任务 | 0.8509s | 0.6683s | 约 −21% |
+| 同上 | Script / RecalcStyle | 0.3669s / 0.1049s | 0.2995s / 0.0782s | −18% / −25% |
+| 同上 | 渲染进程 CPU / GPU 进程 CPU | 1.268s / 1.892s | 1.086s / 1.465s | −14% / −23% |
+| 同上 | WebGL `drawArrays`（极光 / 鲸鱼） | 462 / 231 | 462 / 231 | 相同（未减绘制帧） |
+| 合成流式，18 个 `blur(12px)` 气泡（8 秒） | 主线程任务 | 1.5403s | 1.0786s | 约 −30% |
+| 同上 | Script / RecalcStyle | 0.4818s / 0.3209s | 0.3133s / 0.2346s | −35% / −27% |
+| 同上 | 渲染进程 CPU / GPU 进程 CPU | 2.396s / 4.253s | 1.81s / 2.812s | −24% / −34% |
+| 同上 | 长任务 / 扫描次数 / 页面错误 | 1 次（最长 52ms）/ 5 / 0 | 0 次 / 5 / 0 | 扫描次数未增，0 错误 |
+| 同上 | 合成气泡玻璃 / 数量 | `blur(12px)` / 18 | `blur(12px)` / 18 | 原样保留 |
+
+**GPU 成本结论**：合成流式测试中每个消息气泡各自独立的 `backdrop-filter: blur(12px)` 仍是最大的 GPU 进程成本之一；本次没有为了数字删掉、合并或降低玻璃模糊，也没有关闭 GPU 加速。如果后续在真实桌面 / 真实流式对话里仍卡顿，再单独评估保留视觉的玻璃实现（共享背景层 / 缓存模糊等）或提供由用户主动选择的性能档，不默认削减效果。
+
+### 边界与未覆盖项
+
+- 本轮未重跑 `1.3.5` 的 25 / 25 设置保存与命名验收及更早的 37 / 37 触发专项，不把历史通过数计为 `1.3.6` 结果；`1.3.6` 重跑的帧节拍、弹窗暂停、浅 / 深主题切换与减少动态检查均 0 页面错误。
+- 无头 Chrome 的 GPU 进程 / 渲染进程 CPU 为浏览器进程指标，不等同于真实 GPU 时间线或帧时间；隔离 Web 宿主不等同于原生 Windows Desktop 窗口或真实模型对话端到端。合成流式使用测试侧创建的 DOM 与只读快照，不发真实提示词，也不消耗模型。
+
+### 公开发布与分发核验
+
+待 GitHub 推送、`v1.3.6` Release 与 npm 公开发布核验后回填。
+
 ## 1.3.5：「鲸跃云澜」/ Whale over Cloud Waves 正式命名（2026-12-24）
 
 核对日期：2026-12-24（America/Los_Angeles）。包版本与诊断 API 为 `1.3.5`，部署副本标记 `42`，`BUILD "20261224-0636"`，验收用 `lib/client.js` SHA-256 `D4D6FC0840B2E362460C7DDFE34B0891084833E4CFCC25ABAE526EC517DACADE`（仓库与 staging 一致）。环境为基于本机已安装 DSH `0.3.0-rc.5` 服务端、客户端 bundle 与真实 Cordis fiber 的隔离 Web profile，由 Playwright 驱动 Chromium。**隔离 Web 证据不等同于原生 Windows Desktop 窗口、真实 GPU 帧时间或真实模型对话端到端。**
