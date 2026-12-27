@@ -2,6 +2,39 @@
 
 本文件按核对时间从新到旧排列。每条记录写明核对对象、一手源码位置、真实宿主证据与未覆盖范围；历史记录不因新版本发布而扩大其验证范围。
 
+## 1.4.0：主题切换与会话/面板交互性能优化（2026-12-27）
+
+核对对象为本机 DSH Desktop 内置 `DSH 0.4.0-rc.1` 真实窗口（`http://127.0.0.1:26431`，新开 headless Chrome 1920×1020 页加载仓库 link 代码）与仓库 `lib/client.js`（UTF-8）。`package.json` 版本 `1.4.0`，部署标记 `48`，`BUILD = "20261227-0055"`，`engines.dsh` 保持 `^0.3.0-rc.1 || ^0.4.0-rc.1`。
+
+### 目标与保留项
+
+- 用户反馈切换主题、长会话中点切会话/工作区/其他面板按键体感卡顿，要求在不改变或破坏现有实现效果的前提下优化，且版本号升级为 1.4.0 开头。
+- 保持深浅色视觉、极光/鲸鱼/星座/会话叠鲸动效、默认配置、设置面板保存流程与宿主契约不变；玻璃材质原值保留（深色 `blur(12px)`，浅色 `blur(20px) saturate(1.45)`）。
+
+### 实现
+
+- 全局过渡 `body.dsh-ds-theme-anim *` 改为仅壳层容器（侧栏/主列/右栏、根壳层、对话容器、输入卡片、气泡/代码块、主题与设置按钮）；玻璃/卡片颜色改为 body CSS 变量，取值与 1.3.10 内联颜色逐字一致。
+- `applyThemeClass` 暂停 700ms 并改用轻量 `__dshDsRefreshTheme()` → `scheduleShell(false, true, "theme")`，不再触发 deep scan；`requestThemeFlip` 在 `setTheme` 前先暂停 700ms。
+- 交互暂停：capture 被动监听 `pointerdown/touchstart`（320ms）与 `wheel`（240ms），不监听键盘；星座暂停时不排 rAF，恢复时由 `resumeTimer` 续跑；极光/鲸鱼共享帧泵同步暂停。
+- punch 只扫布局标签并跳过已处理节点，slice 3ms、取消旧任务不再链式重扫；`quickPunch` 读后批写、合并根；`sweepSoon` 4 帧；会话内 `rootObserver` 只判动画面板选择器；主题/浮动按钮与 motion watch 轮询降频并接入 shell-change/resize 事件。
+
+### 验证（headless Chrome 1920×1020，本机 0.4.0-rc.1）
+
+| 检查 | 实测结果 |
+| --- | --- |
+| 语法/版本/加载 | `node --check` 通过；长会话页面 `#dsh-ds-bg` 部署标记 `48`、`theme` 正常；无 pageerror；首页静止 3s Task 0.568s / Recalc 0.119s |
+| 长会话静止 3s | DOM 6,732；Task 0.908s、Script 0.028s、Recalc 0.194s、Layout 0.002s；animTicks 约 30Hz、animRenders 约 60/s；无 long task；scans 8、slow 0 |
+| 主题切换（本地模拟，1.6s） | Task 0.786s（旧 2.245s，−65%）；Recalc 0.381s（旧 2.038s，−81%）；long tasks `[69]ms`（旧 `[89,1003,868]ms`）；scans 8→9、deepScans 6→6、slow 0 |
+| 主题按钮真实点击（1.6s） | 首次 dark→light：Task 0.798s、Recalc 0.265s、long task `[91]ms`；随后连续点击可 light→dark→light→dark 循环，无 console error；结束时恢复 dark |
+| 交互暂停 | `pointerdown` 后 180ms 内 animTicks/animRenders 为 0；结束后 500ms 恢复 16 ticks / 32 renders（约 30Hz） |
+| 玻璃与截图 | composer `::before` 深色 blur(12px)、浅色 blur(20px) saturate(1.45)；bannerWrap inline `var(--dsh-ds-glass-bg)`，计算值深色 rgba(13,15,19,0.55)、浅色 rgba(255,255,255,0.1)；侧栏 inline transparent + `var(--dsh-ds-side-border)`；深/浅色首页与长会话截图已目视检查，与旧版一致 |
+
+### 边界与未覆盖
+
+- 旧数据在 DOM 13,406 的长会话采集，新数据在同机新开页面 DOM 6,732 采集，非同规模严格对照；真实点击 1.6s 窗口内仍有 1 次 91ms 长任务（<50ms 目标未达成），残留主要来自宿主重写 body 令牌与 React 更新。
+- 未测原生 Windows Desktop 窗口 GPU 帧时间、整机 CPU；未重跑设置保存、鲸跃云澜触发与移动端回归（历史证据保留，不并计为本版实测）。
+- 公开分发核验将在发布后补记。
+
 ## 1.3.10：侧边栏恢复彻底透明（2026-12-27）
 
 核对对象为本机 DSH Desktop 内置 `DeepSeek Harness 0.4.0-rc.1` 真实窗口与仓库 `lib/client.js`（UTF-8）。`package.json` 版本 `1.3.10`，部署标记 `47`，`BUILD = "20261227-0035"`，`engines.dsh` 保持 `^0.3.0-rc.1 || ^0.4.0-rc.1`。

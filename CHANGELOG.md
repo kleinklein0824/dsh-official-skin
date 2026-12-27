@@ -6,6 +6,39 @@
 
 包版本以 `package.json` 为准，发布时同步 README、Git 标签与 npm 包。
 
+## [1.4.0] - 2026-12-27
+
+### 目标与保留项
+
+- **保持深浅色观感、全部动效（极光/粒子鲸/星座/官方点阵与代码鲸、鲸跃云澜触发）、默认配置、设置面板草稿+保存流程、宿主契约与 `engines.dsh` 不变**，只优化主题切换与会话/面板切换时的主线程工作量。
+- 不削减输入卡片/气泡的 `backdrop-filter` 玻璃材质（深色 `blur(12px)`、浅色 `blur(20px) saturate(1.45)` 原值保留），不关闭 GPU 加速，不改变颜色与透明度。
+
+### 优化
+
+- **主题切换过渡只挂壳层容器**：1.3.10 的 `body.dsh-ds-theme-anim *` 会给 13,000+ 节点全部建立颜色过渡，一次切主题触发约 2 秒样式重算和 >1 秒 long task；1.4.0 改为只对侧栏/主列/右栏、根壳层、对话容器、输入卡片、气泡与代码块等容器加 220ms 过渡，静止时无差异。
+- **玻璃与卡片颜色改为 body 上的 CSS 变量**（`--dsh-ds-glass-bg/ring`、`--dsh-ds-card-bg/border/shadow`、`--dsh-ds-side-border`）：深浅取值与原 JS 内联颜色逐字一致，切主题由 CSS 一次更新，不再逐个重写内联样式；`apply()` 写入变量名后走 `glassKey` 短路，避免重复遍历。
+- **主题刷新轻量化**：`applyThemeClass` 暂停 700ms（覆盖 420ms 过渡与宿主渲染），只调用 `__dshDsRefreshTheme()` → `scheduleShell(false, true, "theme")`，不做 deep scan；`requestThemeFlip` 在 `setTheme` 前立即 `pauseAnimations(700)`，暂停窗口从宿主重渲染开始。
+- **交互暂停背景**：capture 阶段被动监听 `pointerdown/touchstart`（暂停 320ms）与 `wheel`（暂停 240ms），拖动、点击、滚动时让出主线程；不监听键盘，打字/输入法不冻结背景。星座在暂停期间不排 rAF，结束后由 `resumeTimer` 继续；极光/鲸鱼共享帧泵同步暂停并恢复。
+- **玻璃扫描/分片任务减负**：punch 只扫描布局标签（`PUNCH_TAG_SEL`）并跳过已处理节点；分片 slice 3ms，新任务取消旧任务，不再链式重扫；`quickPunch` 读后批量写入并合并根；`sweepSoon` 由 6 帧降为 4 帧；会话内 `rootObserver` 只做动画面板相关判断，避免流式输出时对每批节点运行全量选择器。
+- **轮询降频与事件化**：motion watch 1500ms（change 事件为主）、浮动主题按钮 3000ms + `dsh-ds-shell-change`/`resize` 即时对账、ThemeToggle 2000ms + 事件/resize、极光/鲸鱼 `onMove` 不再 `getBoundingClientRect` 强制布局。
+
+### 验证（2026-12-27，本机 0.4.0-rc.1 新开 headless Chrome 1920×1020）
+
+| 检查 | 实测结果 |
+| --- | --- |
+| 语法与版本 | `node --check lib/client.js`、`node --check lib/index.js` 通过；`package.json` 1.4.0、两处诊断 `version` 1.4.0、部署标记 `48`、`BUILD = "20261227-0055"`；页面无 pageerror |
+| 长会话静止 3s | Task 0.908s、Script 0.028s、Recalc 0.194s、Layout 0.002s；animTicks 约 30Hz、animRenders 约 60/s；无 long task；scans 8、slow 0 |
+| 主题切换（本地模拟 1.6s） | Task 0.786s（优化前 2.245s，−65%）；RecalcStyle 0.381s（优化前 2.038s，−81%）；long tasks 仅 1 次 69ms（优化前 89/1003/868ms）；skin scans 8→9（仅 +1），deepScans 6→6，slow 0 |
+| 主题按钮真实点击（1.6s） | 首次点击后主题 dark→light：Task 0.798s、Recalc 0.265s、long task 1 次 91ms；连续三次点击实际在 light→dark→light→dark 间切换正常、无报错；测试结束已恢复全局 dark |
+| 交互暂停 | 派发 `pointerdown` 后 180ms 内 animTicks 0 / animRenders 0；暂停结束 500ms 内恢复约 30Hz（16 ticks / 32 renders） |
+| 玻璃与视觉 | composer `::before` 深色 `blur(12px)`、浅色 `blur(20px) saturate(1.45)`；玻璃 inline 使用 `var(--dsh-ds-glass-bg)`，计算值深色 `rgba(13,15,19,0.55)` / 浅色 `rgba(255,255,255,0.1)`；侧栏内联保持 transparent + `var(--dsh-ds-side-border)`；首页/长会话深色与浅色截图均目视与旧版一致 |
+
+### 边界与未覆盖
+
+- 优化前基线采自 DOM 13,406 的旧长会话；优化后长会话为新开窗口加载的 6,732 节点页面，DOM 规模不同，数字用于同机量级对比，不是严格同规模对照；主题按钮点击的 1.6s 窗口仍有 1 次 91ms 长任务（目标 <50ms 未达成），主要残留为宿主自身重写 body 令牌与 React 更新。
+- 未做原生 Windows Desktop 窗口的 GPU 帧时间/整机 CPU 实测；未重跑完整设置面板保存流程、鲸跃云澜触发与移动端回归（历史证据保留，不并计为本版实测）。
+- 公开分发核验将在发布后补记。
+
 ## [1.3.10] - 2026-12-27
 
 ### 修复
