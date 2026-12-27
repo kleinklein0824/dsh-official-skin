@@ -6,6 +6,18 @@
 
 包版本以 `package.json` 为准，发布时同步 README、Git 标签与 npm 包。
 
+## [1.3.8] - 2026-12-27
+
+### 修复
+
+- **修复深色（及浅色）侧边栏玻璃模糊失效。** `1.3.7` 把侧边栏 `backdrop-filter: blur(...)` 放在 `.mP3x-q_sidebarCol::before` 且 `z-index: -1`，但父列未建立堆叠上下文，伪元素逃逸到根堆叠上下文并排在 `#dsh-ds-bg` 极光/鲸鱼背景层之前绘制，采样不到背景 → 模糊不生效，背景网格直接穿透半透明侧栏，看起来像「侧栏没有完全渲染」。修复：给侧栏列加 `isolation: isolate; z-index: 20;`，把模糊伪元素关进侧栏自己的堆叠上下文（设置弹窗等 `fixed` 后代仍压在主内容之上）；深浅两套主题统一由 `::before` 承载 `backdrop-filter: blur(18px) saturate(1.4~1.5)`，浅色不再直接挂在列上，避免列成为 `fixed` 后代的包含块。
+- **清理 `0.4.0-rc.1` 中已不存在的陈旧选择器。** 移除 `.an3wZg_composerSeat` 与 `.an3wZg_root`，统一使用 `[data-composer-seat]` 与 `[class*="_root"][data-phase]` 兜底；其余类名核对同 `1.3.7`。
+- 版本同步：`package.json` `1.3.8`；`lib/client.js` 诊断 `version` `1.3.8`、部署标记 `45`、`BUILD = "20261227-0016"`；`engines.dsh` 保持 `^0.3.0-rc.1 || ^0.4.0-rc.1`；README、NOTICE、本文件与 `docs/compatibility.md` 同步。
+
+### 验证与边界
+
+- `node --check lib/client.js` 通过；本机 DSH Desktop `0.4.0-rc.1` 真实窗口截图对比：修复前后对比图归档在 `docs/preview-sidebar-glass-fix-1.3.8.png`。修复前侧栏背景网格锐利穿透、无模糊；修复后侧栏呈深蓝磨砂玻璃，极光与鲸鱼点阵被模糊、文字清晰。未重跑完整 Playwright 交互回归（设置面板、保存流程沿用 `1.3.5` 历史证据，不并计为本版实测）。
+
 ## [1.3.7] - 2026-12-27
 
 ### 目标与兼容范围

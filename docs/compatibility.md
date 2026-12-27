@@ -2,6 +2,28 @@
 
 本文件按核对时间从新到旧排列。每条记录写明核对对象、一手源码位置、真实宿主证据与未覆盖范围；历史记录不因新版本发布而扩大其验证范围。
 
+## 1.3.8：修复侧边栏玻璃模糊失效与陈旧选择器（2026-12-27）
+
+核对对象为本机 DSH Desktop 内置 `DeepSeek Harness 0.4.0-rc.1` 真实窗口与仓库 `lib/client.js`（UTF-8）。`package.json` 版本 `1.3.8`，部署标记 `45`，`BUILD = "20261227-0016"`，`engines.dsh` 保持 `^0.3.0-rc.1 || ^0.4.0-rc.1`。
+
+### 问题与根因
+
+- 用户实拍截图中左侧侧边栏呈现深色不透明块、背景星座网格锐利穿透，文字直接压在高对比网格上。逐像素采样：侧栏 = `rgba(13,15,19,0.55)` 深色 tint 与背景的混合（侧栏 (19,33,50)，主区 (18,50,86)），并非皮肤未加载。
+- 原因：`1.3.7` 把 `backdrop-filter: blur(12px)` 放在 `.mP3x-q_sidebarCol::before { z-index: -1 }`，而 `.mP3x-q_sidebarCol` 没有创建堆叠上下文。伪元素逃逸到根堆叠上下文并先于 `#dsh-ds-bg`（`position: fixed; z-index: -1`，后追加到 body）绘制，采样不到极光/鲸鱼底图，模糊失效；侧栏半透明 tint 仍让未模糊的背景直接透出。对比之下输入卡片带 `isolation: isolate`，其 `::before` 模糊正常生效。
+
+### 修复内容
+
+- `.mP3x-q_sidebarCol`（深色与浅色两套规则）加入 `isolation: isolate; z-index: 20;`，把 `::before` 的模糊关进侧栏自己的堆叠上下文；`z-index` 保证侧栏内部的 `fixed` 设置弹窗仍压在主内容之上，`isolation` 不会像 `backdrop-filter`/`transform` 那样把 `fixed` 后代的包含块改成侧栏。
+- 深浅两套主题统一由 `::before` 承载 `backdrop-filter: blur(18px) saturate(1.4)`（深色）/ `blur(18px) saturate(1.5)`（浅色）；浅色列上原先直接的 `backdrop-filter` 移除，避免浅色下 `fixed` 弹窗被压成侧栏宽度。深色 tint 保持 `rgba(13,15,19,0.55)`、浅色保持 `rgba(255,255,255,0.18)` 与原有描边/高光，不改动视觉设计方向。
+- 移除 `0.4.0-rc.1` 客户端 bundle 中不存在的 `.an3wZg_composerSeat`、`.an3wZg_root`，统一使用 `[data-composer-seat]` 与 `[class*="_root"][data-phase]`。
+- 版本同步：`lib/client.js` 两处 `version` → `1.3.8`、部署标记 `44 → 45`、`BUILD "20261227-0748" → "20261227-0016"`；`package.json` → `1.3.8`；README、NOTICE、CHANGELOG、本文件同步。
+
+### 验证与未覆盖范围
+
+- `node --check lib/client.js` 通过。
+- 本机 DSH Desktop `0.4.0-rc.1` 真实窗口（`1920×1020`）截图：修复前侧栏为深色半透块、背景网格锐利穿透、无模糊；编辑后侧栏刷新为深蓝磨砂玻璃，极光与鲸鱼点阵被模糊成柔和光斑，文字与图标清晰可读，主区/右栏布局不变。截图归档见 GitHub 文件夹 `backups/v1.3.8/`。
+- 本版未重跑完整 Playwright 端到端回归；设置面板、保存确认与触发逻辑未改动，其验证仍属历史版本证据。升级后已打开的窗口需刷新或重启以加载新客户端脚本。
+
 ## 1.3.7：适配 DSH 0.4.0-rc.1 的类名迁移与兼容范围（2026-12-27）
 
 核对日期：2026-12-27（Asia/Shanghai）。核对对象为本机 DSH Desktop 内置 `DeepSeek Harness 0.4.0-rc.1`（`E:\DeepSeek Harness\resources\app.asar` 解出的 `dsh` 客户端资源）与本仓库 `lib/client.js`（518,986 字节，SHA-256 `BE246D7BE99177C4E21DD28602E465A44E872661B84DBF099CF6079AD4DCF8E0`）。
