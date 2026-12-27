@@ -2,6 +2,27 @@
 
 本文件按核对时间从新到旧排列。每条记录写明核对对象、一手源码位置、真实宿主证据与未覆盖范围；历史记录不因新版本发布而扩大其验证范围。
 
+## 1.3.7：适配 DSH 0.4.0-rc.1 的类名迁移与兼容范围（2026-12-27）
+
+核对日期：2026-12-27（Asia/Shanghai）。核对对象为本机 DSH Desktop 内置 `DeepSeek Harness 0.4.0-rc.1`（`E:\DeepSeek Harness\resources\app.asar` 解出的 `dsh` 客户端资源）与本仓库 `lib/client.js`（518,986 字节，SHA-256 `BE246D7BE99177C4E21DD28602E465A44E872661B84DBF099CF6079AD4DCF8E0`）。
+
+### 问题与根因
+
+- DSH `0.4.0-rc.1` 把前端 CSS Modules 类名整体换成新的构建哈希：0.3.x 的 `pI_x6G_*` / `wSkVaW_*` / `hHd-Xa_*` / `qDHVXG_*` / `gdEzaW_*` / `ydkMvW_*` 不再存在，对应改为 `mP3x-q_*` / `V4vHZW_*` / `wtg9ga_*` / `GAkraW_*` / `acoR2W_*` / `an3wZg_*` 等；代码块类名改为 `YktDMq_block` / `x0dOuG_block` / `VIGPSq_*` / `CZiK_q_*` / `AhNOcG_*` / `dAOQIW_block` / `x5c08G_body` / `twcAya_body`。
+- 同时 `engines.dsh: ^0.3.0-rc.1` 在宿主按 `includePrerelease` 做 semver 判定时**不**接受 `0.4.0-rc.1`，所以 `plugin_manager list_bundles` 报 `dsh-official-skin` 1.3.6 为 `incompatible-version` 而未加载。
+
+### 修复内容
+
+- 迁移 `lib/client.js` 中注入样式与运行时查询的全部布局 / 侧边栏 / 会话 / 气泡 / 代码块选择器到 0.4.0-rc.1 新类名，保留 `[data-slot]`、`[data-composer-seat]`、`[data-composer-card="true"]` 兜底并新增 `[class$="_block"]` / `[class$="_bubble"]` / `[class$="_bannerWrap"]` / `[class$="_copyButton"]` 属性兜底。
+- `package.json`：`version` 1.3.7、`engines.dsh` 改为 `^0.3.0-rc.1 || ^0.4.0-rc.1`；`lib/client.js` 两处 `version` 1.3.7、部署标记 44、`BUILD = "20261227-0748"`。
+- 视觉效果、动效调度、默认配置、设置面板、`lib/index.js`、`cordis.patch.yml` 与依赖均未改动。
+
+### 验证与未覆盖范围
+
+- `node --check lib/client.js` 通过；对 0.4.0-rc.1 客户端 bundle 文本逐个核对新类名存在、旧类名已不在客户端 CSS 中；`plugin_manager list_bundles` 复核 `dsh-official-skin` 不再报不兼容。
+- 本版未执行完整的浏览器端 Playwright 端到端回归；等价于「静态类名核对 + 语法检查 + 宿主兼容判定」，不等同于真实 GPU / 原生窗口视觉或真实模型对话端到端验证。`1.3.6` 及更早版本的验证数据仅作为历史记录保留，不扩大其覆盖范围。
+- 升级后需刷新或重启已打开的 DSH 窗口以加载新客户端脚本。
+
 ## 1.3.6：共享 30Hz 动画帧泵与界面切换扫描重构（2026-12-26）
 
 核对日期：2026-12-26（Asia/Taipei）。包版本与诊断 API 为 `1.3.6`，部署副本标记 `43`，`BUILD "20261226-0225"`，验收用 `lib/client.js` 为 518,156 字节、SHA-256 `0DA3446CD2E47AEAD6DE29166EFC8FF422604EAB3C81BA98A10A66B658248714`（仓库与 staging 一致）。环境为基于本机已安装 DSH `0.3.0-rc.5` 服务端、客户端 bundle 与真实 Cordis fiber 的隔离 Web profile，由 Playwright 驱动 Chrome 无头（144Hz，`--enable-gpu --ignore-gpu-blocklist --use-angle=d3d11`）。**隔离 Web / 无头 / 合成 DOM 证据不等同于原生 Windows Desktop 窗口、真实 GPU 帧时间或真实模型对话端到端。**

@@ -6,6 +6,24 @@
 
 包版本以 `package.json` 为准，发布时同步 README、Git 标签与 npm 包。
 
+## [1.3.7] - 2026-12-27
+
+### 目标与兼容范围
+
+- **适配 DSH `0.4.0-rc.1` 的 CSS Modules 类名迁移。** 宿主在 `0.4.0-rc.1` 把布局、侧边栏、会话、工作区、右侧栏、消息气泡与代码块的 CSS Modules 类名整体换成新的构建哈希，导致 `1.3.6` 的类选择器全部失效且 `engines.dsh: ^0.3.0-rc.1` 被宿主的 `includePrerelease` 兼容判断拒绝；本版迁移选择器并把 `engines.dsh` 扩为 `^0.3.0-rc.1 || ^0.4.0-rc.1`，继续兼容 `0.3.x`。
+- **保留全部外观与功能。** 深色极光 / 粒子鲸鱼、浅色官网 hero、官方同源图集的「鲸跃云澜」会话叠鲸、设置面板草稿 + 保存确认、共享 30Hz 帧泵、性能优化与默认值均不变；`lib/index.js`、`cordis.patch.yml` 与依赖清单不变。
+
+### 实现
+
+- `lib/client.js`（518,986 字节，SHA-256 `BE246D7BE99177C4E21DD28602E465A44E872661B84DBF099CF6079AD4DCF8E0`）把注入样式与运行时查询里的旧类名全部替换为 DSH `0.4.0-rc.1` 客户端实际使用的类名：布局 `mP3x-q_frame` / `mP3x-q_centerCol` / `mP3x-q_sidebarCol` / `mP3x-q_detailsCol` / `mP3x-q_rightbarCol`、会话视图 `V4vHZW_root` / `V4vHZW_frame`、工作区 `GAkraW_root` / `GAkraW_listArea`、侧边栏 `wtg9ga_root` / `wtg9ga_scrollFade`、右侧栏 `acoR2W_panel` / `acoR2W_root`、会话骨架 `an3wZg_composerSeat`、消息气泡 `YktDMq_bubble`，以及代码块 `YktDMq_block` / `x0dOuG_block` / `VIGPSq_block` / `VIGPSq_body` / `CZiK_q_block` / `CZiK_q_body` / `CZiK_q_copyButton` / `AhNOcG_block` / `AhNOcG_bannerWrap` / `dAOQIW_block` / `x5c08G_body` / `twcAya_body`；保留 `[data-slot=...]`、`[data-composer-seat]`、`[data-composer-card="true"]` 以及新增的 `[class$="_block"]` / `[class$="_bubble"]` / `[class$="_bannerWrap"]` / `[class$="_copyButton"]` 属性兜底，降低后续哈希变化的影响。
+- 版本同步：`package.json` `version` 升为 `1.3.7`、`engines.dsh` 升为 `^0.3.0-rc.1 || ^0.4.0-rc.1`；`lib/client.js` 两处 `version` 为 `1.3.7`、部署标记 `dataset.version` 升为 `44`、`BUILD = "20261227-0748"`；`README.md`、`NOTICE.md`、本文件与 `docs/compatibility.md` 同步。
+
+### 验证与边界
+
+- `node --check lib/client.js` 退出码 0；对 `DeepSeek Harness 0.4.0-rc.1` 安装内置 `app.asar` 解出的客户端 bundle 做类名静态核对，确认新类名存在、旧类名不再出现在客户端 CSS 中；`plugin_manager list_bundles` 中 `dsh-official-skin` 的兼容状态由 `incompatible-version` 恢复为受支持（由宿主以 `includePrerelease` 对 `engines.dsh` 判定）。
+- 本版为**类名迁移与兼容范围修复**，未做完整的浏览器端 Playwright 交互回归；外观、动效、设置保存流程的实现代码未改，`1.3.6` / `1.3.5` / `1.3.3` 的测试结论作为历史证据保留，不并计为本版实测。升级或重新加载后需刷新页面或重启已打开的 DSH 窗口。
+- 本机 `desktop` profile 为 `link:` 开发安装，指向本仓库；公开用户仍按 README 的 npm / GitHub 安装方式获取。
+
 ## [1.3.6] - 2026-12-26
 
 ### 目标与保留项
