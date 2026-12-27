@@ -37,7 +37,7 @@
 
 - 优化前基线采自 DOM 13,406 的旧长会话；优化后长会话为新开窗口加载的 6,732 节点页面，DOM 规模不同，数字用于同机量级对比，不是严格同规模对照；主题按钮点击的 1.6s 窗口仍有 1 次 91ms 长任务（目标 <50ms 未达成），主要残留为宿主自身重写 body 令牌与 React 更新。
 - 未做原生 Windows Desktop 窗口的 GPU 帧时间/整机 CPU 实测；未重跑完整设置面板保存流程、鲸跃云澜触发与移动端回归（历史证据保留，不并计为本版实测）。
-- 公开分发核验将在发布后补记。
+- 公开分发核验（发布后补记，2026-12-27）：发布提交 `0e7bb029d0dd2febbeac128c0698bf9253750271`、附注标签 `v1.4.0`（tag 对象 `576670ab7b86d72295f737b12ef66895ae6b85b7`）；GitHub [v1.4.0 Release](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.4.0)（id `499353202`）5 个附件公开下载 sha256 与本地逐一相同（`dsh-official-skin-1.4.0.tgz` 3,585,347 B `247befbe…`、`.zip` 3,589,620 B `7f918324…`、`COMPATIBILITY-1.4.0.md` 108,469 B `b0de641c…`、`perf-theme-1.4.0.png` 1,134,028 B `deb1c023…`、`SHA256SUMS-2026-12-27.txt` `3af0da61…`）。npm `Publish to npm` 工作流 run `52084439466` / job `161048531820` 成功，`1.4.0` 于 `2026-12-27T08:57:27.667Z` 发布且为 `latest`；从 registry 下载的 tarball 3,585,296 B、sha256 `0042006f3a8a91849192e6f9df2c6b8540de2c572617abfc6396cee09ace70be`、shasum 与 integrity 均与元数据匹配，18 个文件解包 4,020,871 B，包内 `version=1.4.0`、`gitHead` 与本提交一致、客户端的 CRLF/LF 归一内容与仓库一致，并带 npm publish v0.1 与 SLSA provenance v1 两条 attestations。镜像仓库 HEAD 同步至同一提交且工作区干净；desktop profile 为指向本仓库的 link，实际加载 `package.json` 1.4.0 与仓库一致的 `lib/client.js`。完整报告：`backups/v1.4.0/public-verification.json`。
 
 ## [1.3.10] - 2026-12-27
 
