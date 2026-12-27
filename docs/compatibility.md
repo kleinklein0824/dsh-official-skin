@@ -23,6 +23,14 @@
 - 本版未执行完整的浏览器端 Playwright 端到端回归；等价于「静态类名核对 + 语法检查 + 宿主兼容判定」，不等同于真实 GPU / 原生窗口视觉或真实模型对话端到端验证。`1.3.6` 及更早版本的验证数据仅作为历史记录保留，不扩大其覆盖范围。
 - 升级后需刷新或重启已打开的 DSH 窗口以加载新客户端脚本。
 
+### 公开发布与分发核验（2026-12-27）
+
+- **GitHub：** 主发布提交 `0aea12259543ab41da694713a16d9dadbd581010` 已推送到 `main`；附注标签 `v1.3.7`（tag object `31a5c75139455d5052f8653ea534dcddfae3d55f`）已推送，指向该提交。[v1.3.7 Release](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.3.7) id `499302820`，`draft: false`、`prerelease: false`、`make_latest: true`，发布于 `2026-12-27T07:47:46Z`（Asia/Shanghai 15:47:46）。
+- **Release 附件（均从公开下载 URL 重新下载并与本地 SHA-256 核对一致）：** `dsh-official-skin-1.3.7.tgz` 3,404,186 字节 `ed4f0ef15ba7f4ad572cff51a22619cf2b211f8a93711186ac746bce5debe2d6`；`dsh-official-skin-1.3.7.zip` 3,408,887 字节 `33017141fba9a70df00e7646519c478fbc87f34b08b3e30dc23e7a6c2599f4d9`；`COMPATIBILITY-1.3.7.md` 94,031 字节 `0e62b424c3295844b8932a68838f5b367280cbb66995aad0e281d7bd25491624`；`SHA256SUMS-2026-12-27.txt` 277 字节 `c553680e6ee62063edfb6950172ce81c9e7f1e412a0d5e4c3c51d663f1f2be5c`。解包 `.tgz`（17 个文件）与 `.zip`（21 个文件）后 `package.json` 均为 `1.3.7`，`lib/client.js` 均为 `BE246D7BE99177C4E21DD28602E465A44E872661B84DBF099CF6079AD4DCF8E0`。
+- **npm：** Release 发布事件触发 `Publish to npm` 工作流 run [52077150368](https://github.com/kleinklein0824/dsh-official-skin/actions/runs/52077150368)，job `161025070957`，`completed / success`，日志确认 `Publishing to https://registry.npmjs.org/ with tag latest and public access`、`+ dsh-official-skin@1.3.7` 与 Sigstore provenance 发布（logIndex 4595763644）。registry `dist-tags.latest = 1.3.7`；官方 tarball `https://registry.npmjs.org/dsh-official-skin/-/dsh-official-skin-1.3.7.tgz` 3,404,130 字节，SHA-256 `f9c57fc56a6c78cc23644ff87b87aa8920c071b847538eb8baab01af23d6e61f`，`shasum = a4081a963aa7a57b7094e7b21c8646ae4d30db88`、`integrity = sha512-a9LyMNbDsyl/ygLawjlfhA33w4oRcywvTCm4eQwTzMXb2UMwE0XerI5QfSlZvVA5KiwZ7bzZh9SfatnSpXat9A==`（重新计算 SHA-1 / SHA-512 均一致），解包 17 个文件、`package.json` 版本 `1.3.7`、`engines.dsh: ^0.3.0-rc.1 || ^0.4.0-rc.1`、`lib/client.js` 与源哈希一致；同时附带 publish attestation 与 SLSA provenance v1。
+- **本机 profile：** `plugin_manager list_bundles` 中 `dsh-official-skin` 为 `version 1.3.7`、`enabled: true`、`installed: true`、`source: link:C:\Users\Klein\Desktop\Plugin test\dsh-official-skin`，不再报 `incompatible-version`。
+- 公开核验记录另见 GitHub 文件夹归档 `backups/v1.3.7/public-verification.json`；`v1.3.7` 标签不移动，发布后回填文档的提交仅在 `main` 上。
+
 ## 1.3.6：共享 30Hz 动画帧泵与界面切换扫描重构（2026-12-26）
 
 核对日期：2026-12-26（Asia/Taipei）。包版本与诊断 API 为 `1.3.6`，部署副本标记 `43`，`BUILD "20261226-0225"`，验收用 `lib/client.js` 为 518,156 字节、SHA-256 `0DA3446CD2E47AEAD6DE29166EFC8FF422604EAB3C81BA98A10A66B658248714`（仓库与 staging 一致）。环境为基于本机已安装 DSH `0.3.0-rc.5` 服务端、客户端 bundle 与真实 Cordis fiber 的隔离 Web profile，由 Playwright 驱动 Chrome 无头（144Hz，`--enable-gpu --ignore-gpu-blocklist --use-angle=d3d11`）。**隔离 Web / 无头 / 合成 DOM 证据不等同于原生 Windows Desktop 窗口、真实 GPU 帧时间或真实模型对话端到端。**

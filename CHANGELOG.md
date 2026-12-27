@@ -24,6 +24,13 @@
 - 本版为**类名迁移与兼容范围修复**，未做完整的浏览器端 Playwright 交互回归；外观、动效、设置保存流程的实现代码未改，`1.3.6` / `1.3.5` / `1.3.3` 的测试结论作为历史证据保留，不并计为本版实测。升级或重新加载后需刷新页面或重启已打开的 DSH 窗口。
 - 本机 `desktop` profile 为 `link:` 开发安装，指向本仓库；公开用户仍按 README 的 npm / GitHub 安装方式获取。
 
+### 发布状态
+
+- **GitHub 已发布：** `main` 已推送主发布提交 `0aea12259543ab41da694713a16d9dadbd581010`（`feat: adapt DSH 0.4.0-rc.1 CSS Modules selectors (v1.3.7)`）；附注标签 `v1.3.7`（tag object `31a5c75139455d5052f8653ea534dcddfae3d55f`）已推送；[v1.3.7 Release](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.3.7) id `499302820`，`draft: false`、`prerelease: false`、`make_latest: true`，发布于 `2026-12-27T07:47:46Z`。
+- **Release 附件（公开 URL 重新下载并核对 SHA-256 与本地一致）：** `dsh-official-skin-1.3.7.tgz` 3,404,186 字节 `ed4f0ef1…5debe2d6`；`dsh-official-skin-1.3.7.zip` 3,408,887 字节 `33017141…c2599f4d9`；`COMPATIBILITY-1.3.7.md` 94,031 字节 `0e62b424…25491624`；`SHA256SUMS-2026-12-27.txt` 277 字节。
+- **npm 已公开发布：** 由 Release 事件触发 Trusted Publishing 工作流 run [52077150368](https://github.com/kleinklein0824/dsh-official-skin/actions/runs/52077150368)（`Publish to npm`，`completed / success`，job `161025070957`）。registry `dist-tags.latest = 1.3.7`；官方 tarball 3,404,130 字节，SHA-256 `f9c57fc56a6c78cc23644ff87b87aa8920c071b847538eb8baab01af23d6e61f`，`shasum = a4081a963aa7a57b7094e7b21c8646ae4d30db88`，`integrity = sha512-a9LyMNbDsyl/ygLawjlfhA33w4oRcywvTCm4eQwTzMXb2UMwE0XerI5QfSlZvVA5KiwZ7bzZh9SfatnSpXat9A==`，`fileCount 17`，解包 `lib/client.js` 与仓库一致、`engines.dsh` 正确；附带 publish attestation 与 SLSA provenance v1。
+- **本机 profile 复核：** `plugin_manager list_bundles` 中 `dsh-official-skin` 显示 `version 1.3.7`、`enabled: true`、`installed: true`，不再报 `incompatible-version`。公开核验报告归档在 GitHub 文件夹 `backups/v1.3.7/public-verification.json`。
+
 ## [1.3.6] - 2026-12-26
 
 ### 目标与保留项
