@@ -2,6 +2,24 @@
 
 本文件按核对时间从新到旧排列。每条记录写明核对对象、一手源码位置、真实宿主证据与未覆盖范围；历史记录不因新版本发布而扩大其验证范围。
 
+## 1.3.9：去掉侧边栏残余的半透明底色蒙版（2026-12-27）
+
+核对对象为本机 DSH Desktop 内置 `DeepSeek Harness 0.4.0-rc.1` 真实窗口与仓库 `lib/client.js`（UTF-8）。`package.json` 版本 `1.3.9`，部署标记 `46`，`BUILD = "20261227-0030"`，`engines.dsh` 保持 `^0.3.0-rc.1 || ^0.4.0-rc.1`。
+
+### 问题与根因
+
+- 用户在 `1.3.8` 上仍看到侧栏有一层底色。逐层核对：`.mP3x-q_sidebarCol` 计算背景已透明、`::before` 模糊生效，但 `apply()` 每次普通扫描（`deep=false`）都执行 `side.style.setProperty("background", glassBg, "important")` 写回 `rgba(13,15,19,.55)`（浅色 `rgba(255,255,255,.10)`），而 `punchSlice` 分片任务之后又写 `transparent`；普通扫描不调用 `punchThrough()`，两套写法互相覆盖，取决于最后一次写入，侧栏时而透明、时而出现一块半透明底色。
+- 同时 `#dsh-ds-bg-dark` 的径向渐变在左侧边缘本身为深蓝近黑（`radial-gradient(165% 115% at 50% -8%, #14385c 0%, #102a45 22%, #0b1a2b 45%, #080f18 70%)`），会放大人眼对「底色」的感知；它属于背景画布，不是新增蒙版。
+
+### 修复内容
+
+- `body[data-ds-dark-theme] .mP3x-q_sidebarCol` 与 `body:not([data-ds-dark-theme]) .mP3x-q_sidebarCol` 的背景统一改为 `transparent !important`（浅色保留 `box-shadow` 高光描边）；`apply()` 内联也固定写 `transparent`，与穿透任务不再冲突。
+- 保留 `1.3.8` 的 `isolation: isolate; z-index: 20` 与 `::before` 模糊（深色 `blur(18px) saturate(1.4)`、浅色 `blur(18px) saturate(1.5)`），不改变弹窗/设置面板的堆叠与输入卡片玻璃材质。
+
+### 验证与未覆盖范围
+
+- `node --check lib/client.js` 通过；Playwright 连接本机 GUI 核对计算样式：侧栏背景透明、`::before` 模糊生效、内联固定透明；截图见 `.tmp_diag/state-current.png`（未随包提交）。未重跑完整设置面板/保存流程交互回归。
+
 ## 1.3.8：修复侧边栏玻璃模糊失效与陈旧选择器（2026-12-27）
 
 核对对象为本机 DSH Desktop 内置 `DeepSeek Harness 0.4.0-rc.1` 真实窗口与仓库 `lib/client.js`（UTF-8）。`package.json` 版本 `1.3.8`，部署标记 `45`，`BUILD = "20261227-0016"`，`engines.dsh` 保持 `^0.3.0-rc.1 || ^0.4.0-rc.1`。

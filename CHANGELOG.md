@@ -6,6 +6,17 @@
 
 包版本以 `package.json` 为准，发布时同步 README、Git 标签与 npm 包。
 
+## [1.3.9] - 2026-12-27
+
+### 修复
+
+- **去掉侧边栏仍会出现的半透明底色蒙版。** `1.3.8` 中 `apply()` 每次外壳扫描都用内联 `!important` 把 `.mP3x-q_sidebarCol` 背景写回 `rgba(13,15,19,.55)`（浅色 `rgba(255,255,255,.10)`），而分片穿透任务随后又把它改成 `transparent`；普通扫描（`deep=false`）不触发穿透，两套写法来回覆盖，导致侧栏时而透明、时而出现一层深色底。本版把深色与浅色侧栏 CSS、`apply()` 内联写入统一为 `background: transparent`，只保留 `::before` 的 `backdrop-filter: blur(18px) saturate(1.4/1.5)` 与描边；`#dsh-ds-bg` 的暗色底图位于侧栏下方，不再额外叠一层半透明色块。
+- 版本同步：`package.json` `1.3.9`；`lib/client.js` 诊断 `version` `1.3.9`、部署标记 `46`、`BUILD = "20261227-0030"`；`engines.dsh` 保持 `^0.3.0-rc.1 || ^0.4.0-rc.1`；README、NOTICE、本文件与 `docs/compatibility.md` 同步。
+
+### 验证与边界
+
+- `node --check lib/client.js` 通过；本机 DSH Desktop `0.4.0-rc.1` 真实窗口与 Playwright 逐层核对：`.mP3x-q_sidebarCol` 计算背景 `rgba(0,0,0,0)`、`::before` 模糊生效，内联样式固定为 `background: transparent !important` 且不再与 `apply()` 互相覆盖；`#dsh-ds-bg-dark` 的径向渐变在侧栏左侧本身即为深蓝（`rgb(8,15,24)`），无额外蒙版层。未重跑完整设置面板/保存流程交互回归。
+
 ## [1.3.8] - 2026-12-27
 
 ### 修复
