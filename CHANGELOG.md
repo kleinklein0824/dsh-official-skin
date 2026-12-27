@@ -6,6 +6,17 @@
 
 包版本以 `package.json` 为准，发布时同步 README、Git 标签与 npm 包。
 
+## [1.3.10] - 2026-12-27
+
+### 修复
+
+- **侧边栏恢复 1.3.6 及更早版本的彻底透明外观，去掉会形成「一层底色」的模糊玻璃板。** 1.3.8 为修复模糊失效给 `.mP3x-q_sidebarCol` 加了 `isolation: isolate; z-index: 20`，并把 `backdrop-filter: blur(18px) saturate(1.4/1.5)` 放到 `::before`；模糊真正生效后，侧栏下方偏暗的 `#dsh-ds-bg-dark` 径向渐变被抹成一块均匀的深色磨砂板，用户看到的正是「多了一层背景底色」。本版移除侧栏 `::before` 模糊伪元素与 `isolation/z-index`，深色/浅色侧栏仅保留 `background: transparent !important` 与右侧描边；`apply()` 内联同样只写 `background: transparent`。侧栏现在与主区共用同一张清晰底图（网格、极光、鲸鱼完整透出）。
+- 版本同步：`package.json` `1.3.10`；`lib/client.js` 诊断 `version` `1.3.10`、部署标记 `47`、`BUILD = "20261227-0035"`；`engines.dsh` 保持 `^0.3.0-rc.1 || ^0.4.0-rc.1`；README、NOTICE、本文件与 `docs/compatibility.md` 同步。
+
+### 验证与边界
+
+- `node --check lib/client.js` 通过；Playwright 连接本机 GUI 核对：`.mP3x-q_sidebarCol` 计算背景 `rgba(0,0,0,0)`、无 `backdrop-filter`/`::before` 模糊、内联固定透明；对照 1.3.6 备份中的浅色预览图，侧栏均为底图直接透出、无额外板层。未重跑完整设置面板/保存流程交互回归。
+
 ## [1.3.9] - 2026-12-27
 
 ### 修复

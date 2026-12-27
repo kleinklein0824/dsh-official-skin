@@ -2,6 +2,25 @@
 
 本文件按核对时间从新到旧排列。每条记录写明核对对象、一手源码位置、真实宿主证据与未覆盖范围；历史记录不因新版本发布而扩大其验证范围。
 
+## 1.3.10：侧边栏恢复彻底透明（2026-12-27）
+
+核对对象为本机 DSH Desktop 内置 `DeepSeek Harness 0.4.0-rc.1` 真实窗口与仓库 `lib/client.js`（UTF-8）。`package.json` 版本 `1.3.10`，部署标记 `47`，`BUILD = "20261227-0035"`，`engines.dsh` 保持 `^0.3.0-rc.1 || ^0.4.0-rc.1`。
+
+### 问题与根因
+
+- 用户再次反馈侧栏仍有一层明显底色，要求回到 GitHub Releases 中旧版本（1.3.6 及更早）那种彻底透明融入大背景的效果。检查 1.3.6 备份 `docs/preview-conversation-whale-dots.png`：浅色下侧栏无蒙版、无模糊，背景渐变与鲸鱼直接透出，仅有一条右侧细描边。
+- 1.3.8/1.3.9 中 `::before` 的 `backdrop-filter: blur(18px) saturate(1.4)` 在 `isolation: isolate` 生效后真正开始工作：`#dsh-ds-bg-dark` 的径向渐变在左缘很暗（`rgb(8,15,24)`），被 18px 模糊抹平后形成一块均匀深色磨砂板，与主区清晰锐利的网格/极光对比明显，视觉上就是「多出来的一层底色」。1.3.6 的模糊因缺少堆叠上下文实际未生效，所以旧版是彻底透明。
+
+### 修复内容
+
+- 删除深色与浅色 `.mP3x-q_sidebarCol::before` 整条规则，并移除侧栏的 `isolation: isolate; z-index: 20`；保留 `background: transparent !important` 与右侧描边（浅色保留高光 `box-shadow`）。
+- `apply()` 对侧栏只写 `background: transparent` 与 `border-right-color`，不再设置任何 `backdrop-filter` 或玻璃底色。
+- 未改动输入卡片/气泡的玻璃材质，未改动弹窗堆叠与动效。
+
+### 验证与未覆盖范围
+
+- `node --check lib/client.js` 通过；Playwright 本机 GUI 核对 `.mP3x-q_sidebarCol` 计算背景透明、无模糊伪元素、内联透明；与 1.3.6 备份预览视觉一致（侧栏底图直接透出）。未重跑完整设置面板/保存流程交互回归。
+
 ## 1.3.9：去掉侧边栏残余的半透明底色蒙版（2026-12-27）
 
 核对对象为本机 DSH Desktop 内置 `DeepSeek Harness 0.4.0-rc.1` 真实窗口与仓库 `lib/client.js`（UTF-8）。`package.json` 版本 `1.3.9`，部署标记 `46`，`BUILD = "20261227-0030"`，`engines.dsh` 保持 `^0.3.0-rc.1 || ^0.4.0-rc.1`。
