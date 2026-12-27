@@ -21,6 +21,12 @@
 
 - `node --check lib/client.js` 通过；Playwright 本机 GUI 核对 `.mP3x-q_sidebarCol` 计算背景透明、无模糊伪元素、内联透明；与 1.3.6 备份预览视觉一致（侧栏底图直接透出）。未重跑完整设置面板/保存流程交互回归。
 
+### 公开发布核验（2026-12-27）
+
+- **GitHub：** 主提交 `6f22946806e3322b0885e72f6fd0eccb9d879336`、附注标签 `v1.3.10`（`efffd35414833566c4f7305b4ce818560917d6a6`）；Release id `499334494`（`draft: false`、`prerelease: false`），五个附件上传后 GitHub digest 与本地 SHA-256 全部一致：tgz `a909ef03589c83a82b940b85eef823382feaa73e80e1e3c09f39074da3761a64`（3,577,513 字节）、zip `acda9fb87e9fdda75a32d4ac90bba8c49f3ec8b555b2a6837f92af5d8d3bd034`（3,581,691 字节）、COMPATIBILITY `ea7e7049490ea87c58691e0ab6e035b5013daf50e6e6d0efb767da091b0695b1`（103,463 字节）、截图 `4d383d15369ec27689da01bb44015b09c2b8d655ccea28472e24e3ae0f027f3f`（949,711 字节）。
+- **npm：** `Publish to npm` run `52081736913`（job `161039905743`，`Publish: success`）；registry 已收录 `1.3.10`，官方 tarball 3,999,152 字节 / 18 文件，SHA-256 `4d54ee3ed4883722265032d8c24e7c0e0f08c02b4e8b52cec1a083ccee85c69d`，`shasum=429f2300691864e5599c11ac581ca812a03bc931`，`integrity=sha512-pBET4+u9IIuqNF5n0JknR4dgCkHlzAZvlgrNa0bo51FDV5hWRqIzSVXzj8IvYqV/6JQdrVahlxQohQUwt2w1WA==`。
+- 备份归档于 GitHub 文件夹 `backups/v1.3.10/`（Release 附件、release notes、github-release.json、backup-manifest-1.3.10.txt）。
+
 ## 1.3.9：去掉侧边栏残余的半透明底色蒙版（2026-12-27）
 
 核对对象为本机 DSH Desktop 内置 `DeepSeek Harness 0.4.0-rc.1` 真实窗口与仓库 `lib/client.js`（UTF-8）。`package.json` 版本 `1.3.9`，部署标记 `46`，`BUILD = "20261227-0030"`，`engines.dsh` 保持 `^0.3.0-rc.1 || ^0.4.0-rc.1`。

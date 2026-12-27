@@ -17,6 +17,12 @@
 
 - `node --check lib/client.js` 通过；Playwright 连接本机 GUI 核对：`.mP3x-q_sidebarCol` 计算背景 `rgba(0,0,0,0)`、无 `backdrop-filter`/`::before` 模糊、内联固定透明；对照 1.3.6 备份中的浅色预览图，侧栏均为底图直接透出、无额外板层。未重跑完整设置面板/保存流程交互回归。
 
+### 发布状态
+
+- **GitHub 已发布：** 主提交 `6f22946806e3322b0885e72f6fd0eccb9d879336` 已推送到 `main`；附注标签 `v1.3.10`（tag object `efffd35414833566c4f7305b4ce818560917d6a6`）已推送；[v1.3.10 Release](https://github.com/kleinklein0824/dsh-official-skin/releases/tag/v1.3.10) id `499334494`，`draft: false`、`prerelease: false`，5 个附件上传后 digest 与本地一致。
+- **npm 已公开发布：** Trusted Publishing 工作流 run [52081736913](https://github.com/kleinklein0824/dsh-official-skin/actions/runs/52081736913) 为 `completed / success`，job `161039905743` 的 `Publish: success`；约 2 分钟后 registry 可查 `1.3.10`，官方 tarball 3,999,152 字节、18 个文件，SHA-256 `4d54ee3ed4883722265032d8c24e7c0e0f08c02b4e8b52cec1a083ccee85c69d`、`shasum=429f2300691864e5599c11ac581ca812a03bc931`。
+- 本机 `desktop` profile 通过 `link:` 直接加载仓库目录；已打开窗口需刷新或重启以加载 1.3.10 客户端脚本。
+
 ## [1.3.9] - 2026-12-27
 
 ### 修复
